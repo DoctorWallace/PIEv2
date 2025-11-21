@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4">{{ object.name }}</h1>
+    <a href="{% url 'labs:equipment-update' object.pk %}" class="btn btn-outline-primary">Editar</a>
+</div>
+<p><strong>Tipo:</strong> {{ object.equipment_type|default:"-" }}</p>
+<p><strong>Celda:</strong> <a href="{% url 'labs:hotcell-detail' object.hot_cell.pk %}">{{ object.hot_cell.name }}</a></p>
+<p>{{ object.description }}</p>
+
+<h2 class="h6">Técnicas soportadas</h2>
+<ul>
+    {% for tech in object.techniques.all %}
+        <li>{{ tech.name }}</li>
+    {% empty %}
+        <li class="text-muted">No se han asociado técnicas.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

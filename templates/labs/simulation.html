@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Simulación{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Simulación de escenario</h1>
+<form method="post" class="mb-4">
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.scenario.id_for_label }}">Escenario</label>
+            {{ form.scenario }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="{{ form.num_samples.id_for_label }}">Número de muestras</label>
+            {{ form.num_samples }}
+            <div class="form-text">{{ form.num_samples.help_text }}</div>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-primary" type="submit">Calcular</button>
+        </div>
+    </div>
+</form>
+
+{% if result %}
+    {% if result.error %}
+        <div class="alert alert-warning">{{ result.error }}</div>
+    {% else %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">Resultado</h2>
+                <p><strong>Tiempo total:</strong> {{ result.total_time_human }} ({{ result.total_time_seconds }} s)</p>
+                <p><strong>Muestras:</strong> {{ result.num_samples }}</p>
+                <p><strong>Promedio:</strong> {{ result.stats.avg_human }}</p>
+                <p><strong>Mín / Máx:</strong> {{ result.stats.min_human }} / {{ result.stats.max_human }}</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <h3 class="h6">Finalización por muestra</h3>
+                <table class="table table-sm">
+                    <thead><tr><th>Muestra</th><th>Finalización</th></tr></thead>
+                    <tbody>
+                    {% for sample in result.sample_results %}
+                        <tr>
+                            <td>{{ sample.sample }}</td>
+                            <td>{{ sample.finish_human }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6">Tiempo por paso</h3>
+                <table class="table table-sm">
+                    <thead><tr><th>Orden</th><th>Técnica</th><th>Celda</th><th>Tiempo total</th></tr></thead>
+                    <tbody>
+                    {% for step in result.step_totals %}
+                        <tr>
+                            <td>{{ step.order }}</td>
+                            <td>{{ step.technique }}</td>
+                            <td>{{ step.hot_cell }}</td>
+                            <td>{{ step.total_time_human }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

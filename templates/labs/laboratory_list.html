@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Laboratorios{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4">Laboratorios</h1>
+    <a href="{% url 'labs:laboratory-create' %}" class="btn btn-primary">Nuevo laboratorio</a>
+</div>
+<div class="list-group">
+    {% for lab in object_list %}
+        <a class="list-group-item list-group-item-action" href="{% url 'labs:laboratory-detail' lab.pk %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ lab.name }}</strong>
+                    <div class="text-muted small">{{ lab.location }}</div>
+                </div>
+                <span class="badge bg-secondary">{{ lab.num_cells }} celdas</span>
+            </div>
+        </a>
+    {% empty %}
+        <div class="alert alert-info">No hay laboratorios aún.</div>
+    {% endfor %}
+</div>
+{% endblock %}

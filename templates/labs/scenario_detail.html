@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">{{ object.name }}</h1>
+        <div class="text-muted">{{ object.laboratory.name }} · {{ object.sample_type.code }}</div>
+    </div>
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary" href="{% url 'labs:scenario-update' object.pk %}">Editar</a>
+        <a class="btn btn-primary" href="{% url 'labs:simulation' %}?scenario={{ object.pk }}">Simular</a>
+    </div>
+</div>
+<p><strong>Muestras:</strong> {{ object.num_samples }}</p>
+<p><strong>Retardo de llegada:</strong> {{ object.arrival_delay }}</p>
+
+<h2 class="h6 mt-4">Celdas del laboratorio</h2>
+<div class="cell-grid mb-3">
+    {% for cell in object.laboratory.cells.all %}
+        {% with used=cell.steps.filter(scenario=object).exists %}
+        <div class="cell-card {% if used %}cell-used{% endif %}">
+            <div class="cell-name">{{ cell.name }}</div>
+            <div class="text-muted small">{{ cell.get_shielding_level_display }}</div>
+        </div>
+        {% endwith %}
+    {% endfor %}
+</div>
+
+<h3 class="h6">Ruta del escenario</h3>
+<a class="btn btn-sm btn-primary mb-2" href="{% url 'labs:scenariostep-create' object.pk %}">Añadir paso</a>
+<ol class="list-group list-group-numbered">
+    {% for step in steps %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <div class="fw-bold">{{ step.technique.name }}</div>
+                <div class="text-muted small">Celda: {{ step.hot_cell.name }}</div>
+            </div>
+            <div class="btn-group btn-group-sm">
+                <a class="btn btn-outline-secondary" href="{% url 'labs:scenariostep-update' step.pk %}">Editar</a>
+                <a class="btn btn-outline-danger" href="{% url 'labs:scenariostep-delete' step.pk %}">Eliminar</a>
+            </div>
+        </li>
+    {% empty %}
+        <li class="list-group-item">No hay pasos definidos.</li>
+    {% endfor %}
+</ol>
+{% endblock %}

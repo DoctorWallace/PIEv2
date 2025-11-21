@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Técnicas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4">Técnicas</h1>
+    <a href="{% url 'labs:technique-create' %}" class="btn btn-primary">Nueva técnica</a>
+</div>
+<div class="list-group">
+    {% for technique in object_list %}
+        <a class="list-group-item list-group-item-action" href="{% url 'labs:technique-detail' technique.pk %}">
+            <strong>{{ technique.name }}</strong>
+            {% if technique.sample_type %}<span class="badge bg-secondary">{{ technique.sample_type.code }}</span>{% endif %}
+            <div class="text-muted small">{{ technique.description|truncatewords:15 }}</div>
+        </a>
+    {% empty %}
+        <div class="alert alert-info">No hay técnicas registradas.</div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Laboratorio {{ object.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">{{ object.name }}</h1>
+        <div class="text-muted">{{ object.location }}</div>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'labs:laboratory-update' object.pk %}">Editar laboratorio</a>
+</div>
+<p>{{ object.description }}</p>
+
+<h2 class="h5 mt-4">Celdas calientes</h2>
+<div class="cell-grid mb-4">
+    {% for cell in cells %}
+        <div class="cell-card">
+            <div class="cell-name"><a href="{% url 'labs:hotcell-detail' cell.pk %}">{{ cell.name }}</a></div>
+            <div class="text-muted small">{{ cell.get_shielding_level_display }}</div>
+            <div class="small">Capacidad: {{ cell.capacity_samples }}</div>
+        </div>
+    {% empty %}
+        <p>No hay celdas todavía.</p>
+    {% endfor %}
+</div>
+
+<h3 class="h6">Tiempos de transferencia entre celdas</h3>
+<table class="table table-sm table-striped">
+    <thead>
+        <tr>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Tiempo</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for path in transfer_paths %}
+            <tr>
+                <td>{{ path.origin_cell.name }}</td>
+                <td>{{ path.destination_cell.name }}</td>
+                <td>{{ path.transfer_time }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3">No hay tiempos definidos. El valor por defecto es 0.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="h6">Añadir/editar transferencia</h4>
+<form method="post">
+    {% csrf_token %}
+    {{ transfer_form.non_field_errors }}
+    {{ transfer_form.laboratory }}
+    <div class="row g-2">
+        <div class="col-md-4">
+            <label class="form-label">Origen</label>
+            {{ transfer_form.origin_cell }}
+            {{ transfer_form.origin_cell.errors }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Destino</label>
+            {{ transfer_form.destination_cell }}
+            {{ transfer_form.destination_cell.errors }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tiempo</label>
+            {{ transfer_form.transfer_time }}
+            {{ transfer_form.transfer_time.errors }}
+            <div class="form-text">hh:mm:ss</div>
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+    </div>
+</form>
+{% endblock %}
