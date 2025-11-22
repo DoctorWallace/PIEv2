@@ -1,0 +1,21 @@
+<!-- templates/planner/_field_with_help.html -->
+<div class="mb-3">
+  <label class="form-label" for="{{ field.id_for_label }}">
+    {{ field.label }}
+    {% if field.help_text %}
+      <span
+        class="ms-1"
+        tabindex="0"
+        data-bs-toggle="tooltip"
+        data-bs-placement="right"
+        title="{{ field.help_text|escape }}"
+        style="cursor: help;"
+        aria-label="Help: {{ field.help_text|escape }}"
+      >&#9432;</span>
+    {% endif %}
+  </label>
+  {{ field }}
+  {% if field.errors %}
+    <div class="text-danger small">{{ field.errors }}</div>
+  {% endif %}
+</div>

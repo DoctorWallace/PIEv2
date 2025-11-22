@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scheduling Result - PIE Planner{% endblock %}
+{% block page_title %}Scheduling result{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/schedule.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-graph-up"></i> Optimized Scheduling Results
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if result %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i>
+                    <strong>Scheduling completed successfully</strong>
+                </div>
+                
+                <!-- KPIs principales -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">{{ result.makespan_days|floatformat:1 }} days</h5>
+                                <p class="card-text">Makespan Total</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">{{ result.total_samples }}</h5>
+                                <p class="card-text">Samples Totales</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-warning">{{ result.total_hotcell_hours|floatformat:1 }}h</h5>
+                                <p class="card-text">Hot Cell Hours</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-info">{{ result.avg_utilization|floatformat:1 }}%</h5>
+                                <p class="card-text">Utilization Promedio</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Result information -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0">Result Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Scenario:</strong></td>
+                                        <td>{{ result.scenario.name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Weights:</strong></td>
+                                        <td>{{ result.weight_set.name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Modo:</strong></td>
+                                        <td>{{ result.get_optimization_mode_display }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Solution Time:</strong></td>
+                                        <td>{{ result.solver_time_seconds|floatformat:2 }} seg</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Fecha:</strong></td>
+                                        <td>{{ result.created_at|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0">KPIs Multiobjetivo</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Information:</strong></td>
+                                        <td>{{ result.info_score|floatformat:3 }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Risk:</strong></td>
+                                        <td>{{ result.risk_score|floatformat:3 }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Utilidad:</strong></td>
+                                        <td class="text-success"><strong>{{ result.utility|floatformat:3 }}</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'planner:scheduling' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> New Scheduling
+                    </a>
+                    <a href="{% url 'planner:scheduling_calendar' result.pk %}" class="btn btn-primary">
+                        <i class="bi bi-calendar"></i> View Calendar
+                    </a>
+                </div>
+                {% endif %}
+
+{% if interactive_config_json %}
+                <div class="interactive-schedule mt-4" id="interactiveScheduler">
+                    <div class="row g-3">
+                        <div class="col-lg-5">
+                            <div class="card h-100">
+                                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span><i class="bi bi-diagram-3"></i> Laboratorio</span>
+                                    <div class="btn-group btn-group-sm flex-wrap">
+                                        <button class="btn btn-outline-secondary" id="labAutolayoutBtn">
+                                            <i class="bi bi-magic"></i> Auto-layout
+                                        </button>
+                                        <button class="btn btn-outline-primary" id="labSaveLayoutBtn">
+                                            <i class="bi bi-save"></i> Guardar layout
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="lab-graph-toolbar d-flex flex-wrap gap-2 mb-2">
+                                        <button class="btn btn-sm btn-outline-secondary" id="labAddEdgeBtn">
+                                            <i class="bi bi-link-45deg"></i> Nueva arista
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" id="labReloadBtn">
+                                            <i class="bi bi-arrow-clockwise"></i> Recargar
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" id="labExportPngBtn">
+                                            <i class="bi bi-image"></i> PNG
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" id="labExportSvgBtn">
+                                            <i class="bi bi-filetype-svg"></i> SVG
+                                        </button>
+                                    </div>
+                                    <div id="labGraphCanvas" class="lab-graph-canvas"></div>
+                                    <div class="mt-3">
+                                        <small class="text-muted d-block mb-1">Selecciona una estación para editar su capacidad declarada.</small>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text">Estación</span>
+                                            <input type="text" class="form-control" id="selectedNodeName" readonly>
+                                            <span class="input-group-text">Cap.</span>
+                                            <input type="number" id="nodeCapacityInput" min="1" class="form-control" value="1">
+                                            <button class="btn btn-outline-primary" id="applyCapacityBtn">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3" id="labBadges"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="card h-100">
+                                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span><i class="bi bi-pin-map"></i> Escenario y Plan</span>
+                                    <div class="btn-group btn-group-sm flex-wrap">
+                                        {% if fcfs_csv_url %}
+                                        <a class="btn btn-outline-secondary" id="csvDownloadBtn" href="{{ fcfs_csv_url }}">
+                                            <i class="bi bi-filetype-csv"></i> CSV
+                                        </a>
+                                        {% endif %}
+                                        <button class="btn btn-outline-secondary" id="ganttExportBtn">
+                                            <i class="bi bi-download"></i> Exportar Gantt
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6 class="fw-semibold">Lotes por tipo</h6>
+                                            <div id="lotList" class="dynamic-list"></div>
+                                            <button class="btn btn-sm btn-outline-primary mt-2" id="addLotBtn">
+                                                <i class="bi bi-plus-circle"></i> Añadir tipo
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="fw-semibold">Rutas (usa “→”)</h6>
+                                            <div id="routeList" class="dynamic-list"></div>
+                                            <button class="btn btn-sm btn-outline-primary mt-2" id="addRouteBtn">
+                                                <i class="bi bi-plus-circle"></i> Añadir ruta
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mt-3">
+                                        <div class="col-md-8">
+                                            <label for="durationTextarea" class="form-label">Duraciones por estación (JSON)</label>
+                                            <textarea id="durationTextarea" class="form-control monospace" rows="5"></textarea>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="tTransferInput" class="form-label">t_transfer [h]</label>
+                                            <input type="number" step="0.1" min="0" id="tTransferInput" class="form-control mb-3">
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-primary" id="recalcPlanBtn">
+                                                    <i class="bi bi-lightning-charge"></i> Recalcular
+                                                </button>
+                                                <button class="btn btn-outline-secondary" id="validateRoutesBtn">
+                                                    <i class="bi bi-search"></i> Validar rutas
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row g-3 align-items-center">
+                                        <div class="col-md-4">
+                                            <div class="metric-card text-center">
+                                                <div class="metric-label">Makespan</div>
+                                                <div class="metric-value" id="makespanValue">--</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="filters d-flex flex-wrap gap-2 align-items-center">
+                                                <label class="form-label mb-0">Muestra</label>
+                                                <select id="sampleFilter" class="form-select form-select-sm flex-fill">
+                                                    <option value="">Todas</option>
+                                                </select>
+                                                <label class="form-label mb-0">Celda</label>
+                                                <select id="instanceFilter" class="form-select form-select-sm flex-fill">
+                                                    <option value="">Todas</option>
+                                                </select>
+                                            </div>
+                                            <div class="mt-2" id="typeFilterContainer"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 gantt-canvas" id="plotlyGantt"></div>
+                                    <div class="timeline-controls mt-3">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                                            <button class="btn btn-outline-primary btn-sm" id="playToggleBtn">
+                                                <i class="bi bi-play-fill"></i> Play/Pause
+                                            </button>
+                                            <input type="range" id="timeSlider" min="0" value="0" step="0.05" class="form-range flex-fill">
+                                            <span class="fw-bold" id="timeValue">0.0 h</span>
+                                            <select id="sampleTrackSelect" class="form-select form-select-sm w-auto">
+                                                <option value="">Seguir muestra...</option>
+                                            </select>
+                                        </div>
+                                        <div class="mt-2 row g-3">
+                                            <div class="col-md-6">
+                                                <div class="wip-panel">
+                                                    <h6>WIP por tipo</h6>
+                                                    <div id="wipSummary"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="wip-panel">
+                                                    <h6>WIP por estación</h6>
+                                                    <div id="stationWipCounters"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="scheduleToastContainer" class="schedule-toast-container"></div>
+{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+{% if interactive_config_json %}
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.26.0/dist/cytoscape.min.js" integrity="sha256-BK0ItFpRrGxbPjzvY4xXHzkwmo7aX6ixkmKuuNHYsY0=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js" integrity="sha256-3gFyv1I3VzBkYOPxfN3C3xaQa58aeGeq/QAdzTZiM6Q=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js" integrity="sha256-zDRCcIh0b07XHtcwPa5RWPLXnw0lPwQxzb62LF8A3+w=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-svg@1.0.6/cytoscape-svg.min.js" integrity="sha256-9wH14r2raXIiQunlslqY5T2r8j04YfGLwRoTSesFiNU=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.30.0/plotly.min.js" integrity="sha256-l2vlA38nSxrdbidKdvUSsfx8bVsgcuyo6edS5nl2xeY=" crossorigin="anonymous"></script>
+<script>
+    window.InteractiveScheduleConfig = {{ interactive_config_json|safe }};
+</script>
+<script src="{% static 'js/schedule_interactive.js' %}"></script>
+{% endif %}
+{% endblock %}
+
+
+

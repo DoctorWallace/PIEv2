@@ -1,0 +1,4 @@
+lab,notes,base_risk,hours_per_day,OEE
+LabA,Hot cell A + SEM básico,0.1,16,0.75
+LabB,Hot cell B + SEM/EBSD + Nanoindentador,0.12,16,0.7
+LabC,FIB + TEM (zona controlada),0.15,16,0.65

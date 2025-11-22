@@ -1,0 +1,18 @@
+tech_id,property,coverage
+tensile_rt,Rp0.2 (yield strength),1.0
+tensile_rt,UTS,1.0
+tensile_rt,Uniform elongation,1.0
+tensile_rt,Hardening (irradiation),0.4
+charpy,DBTT,1.0
+sem_fracto,Fracture mechanism (micro/macro),0.8
+spt,Rp0.2 (yield strength),0.6
+spt,DBTT,0.4
+nanoindent,Hardening (irradiation),0.8
+nanoindent,Rp0.2 (yield strength),0.5
+ebsd,Texture / Grain size,1.0
+fib_lamella,Defect density/loops/He bubbles,0.2
+tem,Defect density/loops/He bubbles,1.0
+met_prep_manual,Texture / Grain size,0.2
+electropolish,Texture / Grain size,0.2
+vibratory_polish,Texture / Grain size,0.4
+pips,Defect density/loops/He bubbles,0.3

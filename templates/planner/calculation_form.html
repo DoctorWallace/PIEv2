@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Calculations - PIE Planner{% endblock %}
+{% block page_title %}Perform Multi-objective Calculation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calculator"></i> Calculation Parameters
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.scenario.id_for_label }}" class="form-label">
+                                <i class="bi bi-diagram-3"></i> Scenery
+                            </label>
+                            {{ form.scenario }}
+                            {% if form.scenario.help_text %}
+                                <div class="form-text">{{ form.scenario.help_text }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.weight_set.id_for_label }}" class="form-label">
+                                <i class="bi bi-sliders"></i> Set of Weights
+                            </label>
+                            {{ form.weight_set }}
+                            {% if form.weight_set.help_text %}
+                                <div class="form-text">{{ form.weight_set.help_text }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.synergy_cap.id_for_label }}" class="form-label">
+                                <i class="bi bi-link-45deg"></i> Synergy Limit
+                            </label>
+                            {{ form.synergy_cap }}
+                            <div class="form-text">
+                                Maximum benefit from synergies between techniques (0.0 - 1.0)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-calculator"></i> Calcular
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Calculation information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    The multi-objective calculation evaluates different aspects of the analysis plan:
+                </p>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> <strong>Information:</strong> Property coverage</li>
+                    <li><i class="bi bi-clock text-warning"></i> <strong>Time:</strong> Makespan total</li>
+                    <li><i class="bi bi-shield text-danger"></i> <strong>Hot Cell:</strong> radiological burden</li>
+                    <li><i class="bi bi-exclamation-triangle text-info"></i> <strong>Risk:</strong> Logistical complexity</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Recent results -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-clock-history"></i> Recent Calculations
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_results %}
+                    <div class="list-group list-group-flush">
+                        {% for result in recent_results %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ result.scenario.name }}</h6>
+                                <small>{{ result.created_at|date:"d/m H:i" }}</small>
+                            </div>
+                            <p class="mb-1">
+                                <small class="text-muted">{{ result.weight_set.name }}</small>
+                            </p>
+                            <div class="d-flex justify-content-between">
+                                <small>
+                                    <span class="badge bg-success">{{ result.makespan_days|floatformat:1 }} days</span>
+                                </small>
+                                <small>
+                                    <span class="badge bg-primary">{{ result.utility|floatformat:3 }}</span>
+                                </small>
+                            </div>
+                            <div class="mt-2">
+                                <a href="{% url 'planner:calculation_result' result.id %}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> See
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-calculator" style="font-size: 2rem; color: #6c757d;"></i>
+                        <p class="text-muted mt-2 mb-0">No recent calculations</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+from_lab,to_lab,ship_days,risk_penalty,pack_time_hr,unpack_time_hr,rx_check_hr,cooldown_hr,batch_size_B,freq_days
+LabA,LabB,0.5,0.05,0.6,0.3,0.15,0.0,6,1
+LabB,LabA,0.5,0.05,0.6,0.3,0.15,0.0,6,1
+LabA,LabC,1.0,0.1,1.0,0.6,0.25,0.0,6,2
+LabC,LabA,1.0,0.1,1.0,0.6,0.25,0.0,6,2
+LabB,LabC,1.0,0.1,1.0,0.6,0.25,0.0,6,2
+LabC,LabB,1.0,0.1,1.0,0.6,0.25,0.0,6,2

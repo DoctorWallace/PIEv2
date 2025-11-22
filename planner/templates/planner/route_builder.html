@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>PIE Route Builder</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<style>
+    .tech-card { border:1px solid #ddd; border-radius:10px; padding:10px; margin-bottom:8px; background:#fafafa; }
+    .pill { font-size:.8rem; padding:2px 8px; border-radius:999px; background:#eee; }
+    #selected-list .tech-card { background:#eef6ff; }
+    .handle { cursor: grab; }
+    .handle:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="container py-4">
+<h3>Route Builder</h3>
+<form class="mt-3" id="routeForm" method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+<label class="form-label">Route name</label>
+<input class="form-control" name="route_name" placeholder="Basic Charpy route" type="text"/>
+</div>
+<div class="row">
+<div class="col-md-6">
+<h5>Catalog by stages</h5>
+        {% for stage in stages %}
+          <div class="mb-3">
+<details %}="" %}open{%="" 3="" <="" endif="" forloop.counter="" if="" {%="">
+<summary><strong>{{ stage }}</strong></summary>
+<div class="mt-2">
+                {% for t in techniques %}
+                  {% if t.stage == stage %}
+                  <div class="tech-card">
+<div class="d-flex justify-content-between">
+<div>
+<strong>{{ t.technique }}</strong>
+<span class="pill">{{ t.category }}</span>
+                        {% if t.hotcell %}<span class="pill">hot-cell</span>{% endif %}
+                        <div class="text-muted small">{{ t.notes }}</div>
+</div>
+<button class="btn btn-sm btn-outline-primary add-btn" data-name="{{ t.technique }}" data-techid="{{ t.tech_id }}" data-tid="{{ t.pk }}" type="button">Add</button>
+</div>
+</div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+</details>
+</div>
+        {% endfor %}
+      </div>
+<div class="col-md-6">
+<h5>Selected path (drag to reorder)</h5>
+<div class="mb-3" id="selected-list"></div>
+<button class="btn btn-primary" type="submit">Save route</button>
+</div>
+</div>
+</form>
+<script>
+const selected = document.getElementById('selected-list');
+
+new Sortable(selected, {
+  animation: 150,
+  handle: '.handle'
+});
+
+function cardHTML(tpk, techid, name){
+  const id = techid; // usamos tech_id como clave visible
+  return `
+  <div class="tech-card" data-techid="${id}">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <span class="handle" style="cursor:grab">↕</span>
+        <strong>${name}</strong> <span class="text-muted">[${id}]</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-danger remove-btn">Quitar</button>
+    </div>
+    <div class="row mt-2">
+      <div class="col-6">
+        <label class="form-label">Lote</label>
+        <input class="form-control" type="number" name="batch_${id}" value="${id==='vibropolish'?6:1}" min="1">
+      </div>
+      <div class="col-6">
+        <label class="form-label">Unattended</label>
+        <input class="form-control" type="number" name="unatt_${id}" value="${id==='vibropolish'?0.85:0}" min="0" max="1" step="0.05">
+      </div>
+    </div>
+    <input type="hidden" name="selected_ids[]" value="${id}">
+  </div>`;
+}
+
+document.querySelectorAll('.add-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const tpk = btn.dataset.tid;
+    const techid = btn.dataset.techid;
+    const name = btn.dataset.name;
+    // evitar duplicados
+    if (selected.querySelector(`[data-techid="${techid}"]`)) return;
+    selected.insertAdjacentHTML('beforeend', cardHTML(tpk, techid, name));
+    bindRemove();
+  });
+});
+
+function bindRemove(){
+  selected.querySelectorAll('.remove-btn').forEach(b=>{
+    b.onclick = ()=> b.closest('.tech-card').remove();
+  });
+}
+bindRemove();
+</script>
+</body>
+</html>

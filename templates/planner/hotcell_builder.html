@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Hot Cells Builder - PIE Planner{% endblock %}
+{% block page_title %}Hot Cell Builder{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-building"></i> Hot Cell Builder
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Constructor Visual:</strong> Design and configure hot cells with their cells and resources visually.
+                </div>
+                
+                <!-- Contenido del constructor -->
+                <div id="hotcell-builder">
+                    <p class="text-center text-muted">
+                        <i class="bi bi-tools"></i> Constructor en desarrollo
+                    </p>
+                </div>
+                
+                <!-- Acciones -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'planner:hotcell_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Return to Hot Cells
+                    </a>
+                    <button type="button" class="btn btn-primary" disabled>
+                        <i class="bi bi-save"></i> Save Configuration
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

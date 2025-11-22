@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Escenario {{ scenario.name }} - Workflow{% endblock %}
+{% block page_title %}Detalle de escenario{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'planner:scenario_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver al listado
+    </a>
+    <a href="{% url 'planner:scenario_update' scenario.pk %}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> Editar escenario
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Información general
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Escenario:</strong> {{ scenario.name }}</p>
+                <p class="mb-2">
+                    <strong>Ruta:</strong>
+                    {% if scenario.route %}
+                        <span class="badge bg-primary">{{ scenario.route.name }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Sin ruta</span>
+                    {% endif %}
+                </p>
+                <p class="mb-2"><strong>Muestras:</strong> {{ scenario.n_samples }}</p>
+                <p class="mb-2"><strong>Días envío entre etapas:</strong> {{ scenario.ship_days_between_stages }}</p>
+                <p class="mb-2"><strong>Riesgo base:</strong> {{ scenario.base_risk }}</p>
+                <p class="mb-0 text-muted"><strong>Notas:</strong> {{ scenario.description|default:"--" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-diagram-3"></i> Workflow sobre layout
+                    </h5>
+                    {% if lab %}
+                        <small class="text-muted">Laboratorio: {{ lab.name }}</small>
+                    {% endif %}
+                </div>
+                {% if lab %}
+                    <a href="{% url 'planner:lab_layout_editor' lab.pk %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-grid-3x3-gap"></i> Editar layout
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body text-center">
+                {% if lab_workflow_png %}
+                    <img src="data:image/png;base64,{{ lab_workflow_png }}" alt="Workflow layout" class="img-fluid rounded">
+                {% else %}
+                    <p class="text-muted mb-0">No se pudo generar el diagrama. Verifica que el escenario tenga ruta y laboratorio asociado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if lab_markers %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-map"></i> Mapa de laboratorios</h5>
+        <small class="text-muted">Marcadores aproximados según latitud/longitud del laboratorio.</small>
+    </div>
+    <div class="card-body">
+        <div class="position-relative" style="background:url('https://upload.wikimedia.org/wikipedia/commons/8/80/Europe_blank_map.png') center/cover no-repeat; height: 360px; border: 1px solid #dee2e6; border-radius: 8px;">
+            {% for marker in lab_markers %}
+                {% if marker.lat and marker.lon %}
+                    <div style="position:absolute; left: {{ 50|add:marker.lon|floatformat:0 }}%; top: {{ 50|add:-marker.lat|floatformat:0 }}%; transform: translate(-50%, -50%);">
+                        <span class="badge bg-primary">{{ marker.name }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <small class="text-muted d-block mt-2">Añade coordenadas en el laboratorio para posicionar los marcadores.</small>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-list-ol"></i> Secuencia de técnicas
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if route_steps %}
+            <ol class="list-group list-group-numbered">
+                {% for step in route_steps %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            <strong>{{ step.technique.technique }}</strong>
+                            <span class="text-muted">({{ step.technique.tech_id }})</span>
+                        </span>
+                        <span class="badge bg-light text-dark">Orden {{ step.order }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="text-muted mb-0">La ruta no tiene pasos configurados.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

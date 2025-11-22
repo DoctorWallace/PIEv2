@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Ruta interna - {{ lab.name }}{% endblock %}
+{% block page_title %}Ruta interna en {{ lab.name }}{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'planner:lab_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Laboratorios
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="card-title mb-0"><i class="bi bi-diagram-3"></i> Ruta interna</h5>
+            <small class="text-muted">Define la secuencia de pasos (celda + técnica) para un tipo de muestra en este lab.</small>
+        </div>
+        <form method="get" class="d-flex align-items-center">
+            <label class="me-2 text-muted">Tipo de muestra:</label>
+            <select name="sample_type" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for code,label in available_sample_types %}
+                    <option value="{{ code }}" {% if sample_type == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ route_form.as_p }}
+            <hr>
+            <h6 class="mb-2">Pasos de la ruta</h6>
+            {{ step_formset.management_form }}
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Celda</th>
+                            <th>Técnica</th>
+                            <th>Almacenamiento</th>
+                            <th>Notas</th>
+                            <th>Eliminar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for form in step_formset.forms %}
+                        <tr>
+                            <td>{{ form.order }}</td>
+                            <td>{{ form.workcell }}</td>
+                            <td>{{ form.technique }}</td>
+                            <td class="text-center">{{ form.is_storage }}</td>
+                            <td>{{ form.notes }}</td>
+                            <td class="text-center">
+                                {% if form.instance.pk %}
+                                    {{ form.DELETE }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if form.non_field_errors %}
+                        <tr>
+                            <td colspan="6" class="text-danger small">{{ form.non_field_errors }}</td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar ruta
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

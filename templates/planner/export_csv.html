@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Export Data - PIE Planner{% endblock %}
+{% block page_title %}Export Data{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-download"></i> Export System Data
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Information:</strong> Select the type of data you want to export and download a CSV file with all the information.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="model_type" class="form-label">
+                            <strong>Type of Data to Export</strong>
+                        </label>
+                        <select class="form-select" id="model_type" name="model_type" required>
+                            <option value="">Select a data type...</option>
+                            {% for value, label in model_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            Choose what type of information you want to export from the system.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="format" class="form-label">
+                            <strong>Export Format</strong>
+                        </label>
+                        <select class="form-select" id="format" name="format">
+                            <option value="csv">CSV (Excel compatible)</option>
+                            <option value="excel">Excel (.xlsx)</option>
+                        </select>
+                        <div class="form-text">
+                            CSV is compatible with Excel and other spreadsheet software.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:data_management' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Return
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-download"></i> Export Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Information about data types -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-gear"></i> Techniques
+                        </h6>
+                        <p class="card-text small">
+                            Information about analysis techniques: ID, name, category, stage, duration, setup, hot cell, notes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-building"></i> Laboratories
+                        </h6>
+                        <p class="card-text small">
+                            Laboratory data: name, type, work hours, OEE, base risk, notes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-diagram-3"></i> Scenarios
+                        </h6>
+                        <p class="card-text small">
+                            Scenario configuration: name, description, shipping days, base risk.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-arrow-left-right"></i> Allocations
+                        </h6>
+                        <p class="card-text small">
+                            Sample allocations: setting, laboratory, technique, number of samples.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validation del formulario
+    const form = document.querySelector('form');
+    const modelSelect = document.getElementById('model_type');
+    
+    form.addEventListener('submit', function(e) {
+        if (!modelSelect.value) {
+            e.preventDefault();
+            alert('Please select a data type to export.');
+            modelSelect.focus();
+        }
+    });
+    
+    // Show additional information according to the selection
+    modelSelect.addEventListener('change', function() {
+        const selectedValue = this.value;
+        const infoCards = document.querySelectorAll('.card');
+        
+        // Resaltar la tarjeta correspondiente
+        infoCards.forEach(card => {
+            card.classList.remove('border-primary');
+            if (card.querySelector('.card-title').textContent.toLowerCase().includes(selectedValue)) {
+                card.classList.add('border-primary');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+
+
+

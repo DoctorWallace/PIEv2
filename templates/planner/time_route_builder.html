@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Route Builder - PIE Planner{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tools"></i> Analysis Route Builder</h2>
+                <div>
+                    <a href="{% url 'planner:time_route_list' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-list"></i> See Routes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-plus"></i> Create New Route
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="routeBuilderForm">
+                        {% csrf_token %}
+                        
+                        <!-- Information Basic -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                {{ form.route_name.label_tag }}
+                                {{ form.route_name }}
+                                {% if form.route_name.help_text %}
+                                    <div class="form-text">{{ form.route_name.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.route_description.label_tag }}
+                                {{ form.route_description }}
+                            </div>
+                        </div>
+
+                        <!-- Selection de Techniques por Etapa -->
+                        <div class="row">
+                            <!-- 1. Manejo Inicial -->
+                            <div class="col-lg-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0">1. Manejo Inicial</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        {{ form.initial_handling.label_tag }}
+                                        <div class="form-check-group">
+                                            {% for choice in form.initial_handling %}
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                        {{ choice.choice_label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Seccionado -->
+                            <div class="col-lg-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h6 class="mb-0">2. Seccionado</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        {{ form.machining.label_tag }}
+                                        <div class="form-check-group">
+                                            {% for choice in form.machining %}
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                        {{ choice.choice_label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. Preparation Metallographic -->
+                            <div class="col-lg-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0">3. Preparation Metallographic</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        {{ form.metallography.label_tag }}
+                                        <div class="form-check-group">
+                                            {% for choice in form.metallography %}
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                        {{ choice.choice_label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. Ensayos Mechanical -->
+                            <div class="col-lg-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h6 class="mb-0">4. Ensayos Mechanical</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        {{ form.mechanical.label_tag }}
+                                        <div class="form-check-group">
+                                            {% for choice in form.mechanical %}
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                        {{ choice.choice_label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. Analysis Microestructural -->
+                            <div class="col-lg-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-info text-white">
+                                        <h6 class="mb-0">5. Analysis Microestructural</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        {{ form.microstructure.label_tag }}
+                                        <div class="form-check-group">
+                                            {% for choice in form.microstructure %}
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                        {{ choice.choice_label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. Cierre y Management -->
+                            <div class="col-lg-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-dark text-white">
+                                        <h6 class="mb-0">6. Cierre y Management</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        {{ form.closure.label_tag }}
+                                        <div class="form-check-group">
+                                            {% for choice in form.closure %}
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                        {{ choice.choice_label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resumen de Selection -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Route Summary</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="routeSummary">
+                                            <p class="text-muted">Select techniques to see the route summary.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Create Route
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('routeBuilderForm');
+    const summaryDiv = document.getElementById('routeSummary');
+    
+    // Function para actualizar el resumen
+    function updateSummary() {
+        const selectedTechniques = [];
+        const checkboxes = form.querySelectorAll('input[type="checkbox"]:checked');
+        
+        checkboxes.forEach(checkbox => {
+            const label = checkbox.nextElementSibling;
+            if (label) {
+                selectedTechniques.push(label.textContent.trim());
+            }
+        });
+        
+        if (selectedTechniques.length > 0) {
+            summaryDiv.innerHTML = `
+                <h6>Selected Techniques (${selectedTechniques.length}):</h6>
+                <ol>
+                    ${selectedTechniques.map(tech => `<li>${tech}</li>`).join('')}
+                </ol>
+            `;
+        } else {
+            summaryDiv.innerHTML = '<p class="text-muted">Select techniques to see the route summary.</p>';
+        }
+    }
+    
+    // Update summary when selections change
+    const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSummary);
+    });
+    
+    // Validation del formulario
+    form.addEventListener('submit', function(e) {
+        const selectedTechniques = form.querySelectorAll('input[type="checkbox"]:checked');
+        
+        if (selectedTechniques.length === 0) {
+            e.preventDefault();
+            alert('You must select at least one technique to create the route.');
+            return;
+        }
+        
+        if (!form.route_name.value.trim()) {
+            e.preventDefault();
+            alert('You must provide a name for the route.');
+            form.route_name.focus();
+            return;
+        }
+    });
+    
+    // Inicializar resumen
+    updateSummary();
+});
+</script>
+
+<style>
+.form-check-group {
+    max-height: 200px;
+    overflow-y: self;
+}
+
+.card-header h6 {
+    font-weight: 600;
+}
+
+.form-check {
+    margin-bottom: 0.5rem;
+}
+
+.form-check-label {
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - PIE Planner{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'planner:calculation_view' %}" class="btn btn-primary">
+        <i class="bi bi-calculator"></i> New Calculation
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <!-- KPI Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Techniques
+                        </div>
+                        <div class="kpi-value">{{ techniques_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-gear" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Laboratories
+                        </div>
+                        <div class="kpi-value">{{ labs_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-building" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Scenarios
+                        </div>
+                        <div class="kpi-value">{{ scenarios_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-diagram-3" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Recent Calculations
+                        </div>
+                        <div class="kpi-value">{{ recent_results|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-calculator" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Active Scenarios -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-diagram-3"></i> Planning Scenarios
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if scenarios %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Shipping Days</th>
+                                    <th>Base Risk</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for scenario in scenarios %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ scenario.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ scenario.description|truncatechars:50 }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ scenario.ship_days_between_stages }} days</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ scenario.base_risk|floatformat:2 }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'planner:scenario_update' scenario.pk %}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'planner:allocation_view_scenario' scenario.pk %}" 
+                                               class="btn btn-outline-success">
+                                                <i class="bi bi-arrow-left-right"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-diagram-3" style="font-size: 3rem; color: #6c757d;"></i>
+                        <p class="text-muted mt-2">No scenarios configured</p>
+                        <a href="{% url 'planner:scenario_create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus"></i> Create First Scenario
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Results -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-clock-history"></i> Recent Calculations
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_results %}
+                    <div class="list-group list-group-flush">
+                        {% for result in recent_results %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ result.scenario.name }}</h6>
+                                <small>{{ result.created_at|date:"d/m H:i" }}</small>
+                            </div>
+                            <p class="mb-1">
+                                <small class="text-muted">{{ result.weight_set.name }}</small>
+                            </p>
+                            <div class="d-flex justify-content-between">
+                                <small>
+                                    <span class="badge bg-success">{{ result.makespan_days|floatformat:1 }} days</span>
+                                </small>
+                                <small>
+                                    <span class="badge bg-primary">{{ result.utility|floatformat:3 }}</span>
+                                </small>
+                            </div>
+                            <div class="mt-2">
+                                <a href="{% url 'planner:calculation_result' result.id %}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calculator" style="font-size: 3rem; color: #6c757d;"></i>
+                        <p class="text-muted mt-2">No recent calculations</p>
+                        <a href="{% url 'planner:calculation_view' %}" class="btn btn-primary">
+                            <i class="bi bi-calculator"></i> Run Calculation
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightning"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'planner:technique_create' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-plus-circle"></i><br>
+                            <small>New Technique</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'planner:lab_create' %}" class="btn btn-outline-success w-100">
+                            <i class="bi bi-building-add"></i><br>
+                            <small>New Laboratory</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'planner:scenario_create' %}" class="btn btn-outline-info w-100">
+                            <i class="bi bi-diagram-3-fill"></i><br>
+                            <small>New Scenario</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'planner:calculation_view' %}" class="btn btn-outline-warning w-100">
+                            <i class="bi bi-calculator"></i><br>
+                            <small>New Calculation</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

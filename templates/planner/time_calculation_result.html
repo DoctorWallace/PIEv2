@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calculation Result - PIE Planner{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-line"></i> Time Calculation Result</h2>
+                <div>
+                    <a href="{% url 'planner:time_calculation_export' calculation.pk %}" class="btn btn-outline-success">
+                        <i class="fas fa-download"></i> Export CSV
+                    </a>
+                    <a href="{% url 'planner:time_calculation' %}" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> New Calculation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Calculation Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-primary">{{ calculation.n_samples }}</h3>
+                                <p class="text-muted mb-0">Samples</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-success">{{ calculation.total_calendar_hours|floatformat:1 }}h</h3>
+                                <p class="text-muted mb-0">Total Calendar</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-warning">{{ calculation.total_hotcell_hours|floatformat:1 }}h</h3>
+                                <p class="text-muted mb-0">Hot Cell</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-info">{{ calculation.total_operator_hours|floatformat:1 }}h</h3>
+                                <p class="text-muted mb-0">Operador</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Details per technique -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list"></i> Details by Technique
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Technique</th>
+                                    <th>Nombre</th>
+                                    <th>Lotes</th>
+                                    <th>Calendar (h)</th>
+                                    <th>Hot Cell (h)</th>
+                                    <th>Operador (h)</th>
+                                    <th>Lote</th>
+                                    <th>Desatendida</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detail in details %}
+                                <tr>
+                                    <td><code>{{ detail.technique_id }}</code></td>
+                                    <td>{{ detail.technique_name }}</td>
+                                    <td class="text-center">{{ detail.n_batches }}</td>
+                                    <td class="text-end">{{ detail.calendar_hours|floatformat:2 }}</td>
+                                    <td class="text-end">{{ detail.hotcell_hours|floatformat:2 }}</td>
+                                    <td class="text-end">{{ detail.operator_hours|floatformat:2 }}</td>
+                                    <td class="text-center">{{ detail.batch_size }}</td>
+                                    <td class="text-center">{{ detail.unattended_fraction|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-dark">
+                                <tr>
+                                    <th colspan="3">TOTALES</th>
+                                    <th class="text-end">{{ calculation.total_calendar_hours|floatformat:2 }}</th>
+                                    <th class="text-end">{{ calculation.total_hotcell_hours|floatformat:2 }}</th>
+                                    <th class="text-end">{{ calculation.total_operator_hours|floatformat:2 }}</th>
+                                    <th colspan="2"></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs y Metrics -->
+        <div class="col-lg-4">
+            <!-- KPIs Principales -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Main KPIs</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Fraction Hot Cell:</span>
+                            <strong>{{ hotcell_percentage|floatformat:1 }}%</strong>
+                        </div>
+                        <div class="progress mt-1">
+                            <div class="progress-bar bg-warning" style="width: {{ hotcell_percentage }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Fraction Operador:</span>
+                            <strong>{{ operator_percentage|floatformat:1 }}%</strong>
+                        </div>
+                        <div class="progress mt-1">
+                            <div class="progress-bar bg-info" style="width: {{ operator_percentage }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Cells Estimadas:</span>
+                            <strong>{{ calculation.estimated_cells_needed|floatformat:1 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route information -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Analysis Path</h6>
+                </div>
+                <div class="card-body">
+                    <h6>{{ calculation.route.name }}</h6>
+                    <p class="text-muted">{{ calculation.route.description }}</p>
+                    
+                    <h6>Sequence of Steps:</h6>
+                    <ol class="list-unstyled">
+                        {% for step in route_steps %}
+                        <li class="mb-1">
+                            <span class="badge bg-secondary me-2">{{ step.order }}</span>
+                            <strong>{{ step.technique.technique }}</strong>
+                            <small class="text-muted ms-2"><code>{{ step.technique.tech_id }}</code></small>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </div>
+
+            {% if cell_stats %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Cell Utilization</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Cell</th>
+                                    <th>Calendar (h)</th>
+                                    <th>Capacity/day (h)</th>
+                                    <th>Utilization (days)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in cell_stats %}
+                                <tr>
+                                    <td>{{ stat.cell_name }}</td>
+                                    <td class="text-end">{{ stat.calendar_hr|floatformat:2 }}</td>
+                                    <td class="text-end">{{ stat.capacity_per_day|floatformat:2 }}</td>
+                                    <td class="text-end">{{ stat.utilization_days|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Parameters del Calculation -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Parameters Utilizados</h6>
+                </div>
+                <div class="card-body">
+                    <h6>Sizes de Lote:</h6>
+                    <ul class="list-unstyled small">
+                        {% for tech_id, batch_size in calculation.batch_sizes.items %}
+                        <li><code>{{ tech_id }}</code>: {{ batch_size }}</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6>Fracciones Desatendidas:</h6>
+                    <ul class="list-unstyled small">
+                        {% for tech_id, fraction in calculation.unattended_fractions.items %}
+                        <li><code>{{ tech_id }}</code>: {{ fraction|floatformat:2 }}</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    {% if calculation.calculation_notes %}
+                    <h6>Notas:</h6>
+                    <p class="small text-muted">{{ calculation.calculation_notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts (opcional) -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie"></i> Time Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>By Time Type</h6>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Hot Cell:</span>
+                                <span>{{ calculation.total_hotcell_hours|floatformat:1 }}h ({{ hotcell_percentage|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Operador:</span>
+                                <span>{{ calculation.total_operator_hours|floatformat:1 }}h ({{ operator_percentage|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Otros:</span>
+                                <span>{{ calculation.total_calendar_hours|add:calculation.total_hotcell_hours|add:calculation.total_operator_hours|floatformat:1 }}h</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Eficiencia</h6>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Utilization Hot Cell:</span>
+                                <span>{{ hotcell_percentage|floatformat:1 }}%</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Automation:</span>
+                                <span>{{ calculation.operator_fraction|floatformat:1 }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

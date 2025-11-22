@@ -1,0 +1,592 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edition Masiva de Techniques - PIE Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .excel-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .excel-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .excel-toolbar {
+        background: #f8f9fa;
+        padding: 15px;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .excel-table-container {
+        overflow-x: self;
+        max-height: 70vh;
+        border: 1px solid #dee2e6;
+    }
+    
+    .excel-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 13px;
+    }
+    
+    .excel-table th {
+        background: #366092;
+        color: white;
+        padding: 12px 8px;
+        text-align: center;
+        font-weight: bold;
+        border: 1px solid #2c5282;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    
+    .excel-table td {
+        padding: 8px;
+        border: 1px solid #dee2e6;
+        vertical-align: middle;
+    }
+    
+    .excel-table tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+    
+    .excel-table tr:hover {
+        background-color: #e3f2fd;
+    }
+    
+    .excel-input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 4px;
+        font-size: 13px;
+        font-family: inherit;
+    }
+    
+    .excel-input:focus {
+        outline: 2px solid #007bff;
+        background: white;
+        border-radius: 3px;
+    }
+    
+    .excel-checkbox {
+        transform: scale(1.2);
+        cursor: pointer;
+    }
+    
+    .btn-excel {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-excel:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-success-excel {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    }
+    
+    .btn-warning-excel {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+    
+    .status-new { background-color: #28a745; }
+    .status-modified { background-color: #ffc107; }
+    .status-unchanged { background-color: #6c757d; }
+    
+    .autocomplete-container {
+        position: relative;
+    }
+    
+    .autocomplete-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-top: none;
+        max-height: 150px;
+        overflow-y: self;
+        z-index: 1000;
+        display: none;
+    }
+    
+    .autocomplete-item {
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    
+    .autocomplete-item:hover {
+        background-color: #e3f2fd;
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .loading-spinner {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #007bff;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="excel-container">
+        <!-- Header -->
+        <div class="excel-header">
+            <h2><i class="fas fa-table"></i> Edition Masiva de Techniques</h2>
+            <p class="mb-0">Interfaz tipo Excel para edition masiva de techniques de analysis</p>
+        </div>
+        
+        <!-- Toolbar -->
+        <div class="excel-toolbar">
+            <div class="d-flex gap-2">
+                <button class="btn btn-excel" onclick="addNewRow()">
+                    <i class="fas fa-plus"></i> New Fila
+                </button>
+                <button class="btn btn-success-excel" onclick="saveAll()">
+                    <i class="fas fa-save"></i> Save All
+                </button>
+                <button class="btn btn-warning-excel" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </button>
+            </div>
+            
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-primary" id="total-count">{{ total_techniques }} techniques</span>
+                <span class="badge bg-success" id="saved-count" style="display: none;">0 guardadas</span>
+                <span class="badge bg-warning" id="modified-count" style="display: none;">0 modificadas</span>
+            </div>
+        </div>
+        
+        <!-- Table Container -->
+        <div class="excel-table-container">
+            <table class="excel-table" id="techniques-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th style="width: 120px;">ID Technique</th>
+                        <th style="width: 200px;">Nombre</th>
+                        <th style="width: 120px;">Category</th>
+                        <th style="width: 150px;">Etapa</th>
+                        <th style="width: 80px;">Duration (h)</th>
+                        <th style="width: 80px;">Setup (h)</th>
+                        <th style="width: 80px;">Hot Cell</th>
+                        <th style="width: 200px;">Notas</th>
+                        <th style="width: 60px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="techniques-tbody">
+                    <!-- Rows load dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Processing data...</p>
+    </div>
+</div>
+
+<!-- Confirmation modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirm-message">
+                Is seguro de que desea continuar?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirm-action">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Variables globales
+let techniquesData = [];
+let categories = {{ categories|safe }};
+let stages = {{ stages|safe }};
+let rowCounter = 0;
+let modifiedRows = new Set();
+let newRows = new Set();
+
+// Initialize when the DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    loadTechniquesData();
+    setupEventListeners();
+});
+
+// Load technical data
+async function loadTechniquesData() {
+    try {
+        showLoading();
+        const response = await fetch('{% url "planner:technique_bulk_edit_data" %}');
+        const data = await response.json();
+        
+        techniquesData = data.techniques;
+        categories = data.categories;
+        stages = data.stages;
+        
+        renderTable();
+        hideLoading();
+    } catch (error) {
+        console.error('Error loading data:', error);
+        hideLoading();
+        alert('Error loading technical data');
+    }
+}
+
+// Render table
+function renderTable() {
+    const tbody = document.getElementById('techniques-tbody');
+    tbody.innerHTML = '';
+    rowCounter = 0;
+    
+    techniquesData.forEach((tech, index) => {
+        addRow(tech, false);
+    });
+    
+    updateCounters();
+}
+
+// Add new row
+function addNewRow() {
+    const newTech = {
+        id: null,
+        tech_id: '',
+        technique: '',
+        category: 'Initial',
+        stage: '1. Manejo inicial',
+        duration_hr: 1.0,
+        setup_hr: 0.0,
+        hotcell: false,
+        notes: ''
+    };
+    
+    addRow(newTech, true);
+}
+
+// Add row to table
+function addRow(tech, isNew = false) {
+    const tbody = document.getElementById('techniques-tbody');
+    const row = document.createElement('tr');
+    rowCounter++;
+    
+    if (isNew) {
+        newRows.add(rowCounter);
+        row.classList.add('table-warning');
+    }
+    
+    row.innerHTML = `
+        <td>
+            <span class="status-indicator ${isNew ? 'status-new' : 'status-unchanged'}"></span>
+            ${rowCounter}
+        </td>
+        <td>
+            <input type="text" class="excel-input" value="${tech.tech_id}" 
+                   data-field="tech_id" data-row="${rowCounter}" 
+                   placeholder="unique ID">
+        </td>
+        <td>
+            <input type="text" class="excel-input" value="${tech.technique}" 
+                   data-field="technique" data-row="${rowCounter}" 
+                   placeholder="Nombre de la technique">
+        </td>
+        <td>
+            <div class="autocomplete-container">
+                <input type="text" class="excel-input" value="${tech.category}" 
+                       data-field="category" data-row="${rowCounter}" 
+                       placeholder="Category" list="categories-${rowCounter}">
+                <datalist id="categories-${rowCounter}">
+                    ${categories.map(cat => `<option value="${cat}">`).join('')}
+                </datalist>
+            </div>
+        </td>
+        <td>
+            <div class="autocomplete-container">
+                <input type="text" class="excel-input" value="${tech.stage}" 
+                       data-field="stage" data-row="${rowCounter}" 
+                       placeholder="Etapa" list="stages-${rowCounter}">
+                <datalist id="stages-${rowCounter}">
+                    ${stages.map(stage => `<option value="${stage}">`).join('')}
+                </datalist>
+            </div>
+        </td>
+        <td>
+            <input type="number" class="excel-input" value="${tech.duration_hr}" 
+                   data-field="duration_hr" data-row="${rowCounter}" 
+                   step="0.1" min="0" placeholder="0.0">
+        </td>
+        <td>
+            <input type="number" class="excel-input" value="${tech.setup_hr}" 
+                   data-field="setup_hr" data-row="${rowCounter}" 
+                   step="0.1" min="0" placeholder="0.0">
+        </td>
+        <td>
+            <input type="checkbox" class="excel-checkbox" ${tech.hotcell ? 'checked' : ''} 
+                   data-field="hotcell" data-row="${rowCounter}">
+        </td>
+        <td>
+            <input type="text" class="excel-input" value="${tech.notes}" 
+                   data-field="notes" data-row="${rowCounter}" 
+                   placeholder="Notas adicionales">
+        </td>
+        <td>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteRow(this)" title="Delete row">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+    
+    tbody.appendChild(row);
+    updateCounters();
+}
+
+// Delete row
+function deleteRow(button) {
+    const row = button.closest('tr');
+    const rowNum = parseInt(row.querySelector('[data-field="tech_id"]').dataset.row);
+    
+    if (confirm('Delete? this row?')) {
+        row.remove();
+        modifiedRows.delete(rowNum);
+        newRows.delete(rowNum);
+        updateCounters();
+    }
+}
+
+// Configurar event listeners
+function setupEventListeners() {
+    // Event delegation para inputs
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('excel-input') || e.target.classList.contains('excel-checkbox')) {
+            const rowNum = parseInt(e.target.dataset.row);
+            const field = e.target.dataset.field;
+            
+            if (!newRows.has(rowNum)) {
+                modifiedRows.add(rowNum);
+                markRowAsModified(rowNum);
+            }
+        }
+    });
+}
+
+// Marcar fila como modificada
+function markRowAsModified(rowNum) {
+    const row = document.querySelector(`[data-row="${rowNum}"]`).closest('tr');
+    const indicator = row.querySelector('.status-indicator');
+    
+    if (indicator) {
+        indicator.className = 'status-indicator status-modified';
+    }
+}
+
+// Save all changes
+async function saveAll() {
+    const data = collectFormData();
+    
+    if (data.techniques.length === 0) {
+        alert('No data to save');
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await fetch('{% url "planner:technique_bulk_edit" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        hideLoading();
+        
+        if (result.success) {
+            alert(`Successful save:\n- ${result.created} techniques created\n- ${result.updated} techniques updated`);
+            
+            if (result.errors && result.errors.length > 0) {
+                console.warn('Errors found:', result.errors);
+            }
+            
+            // Reload data
+            loadTechniquesData();
+        } else {
+            alert('Error saving: ' + result.error);
+        }
+    } catch (error) {
+        hideLoading();
+        console.error('Error:', error);
+        alert('Error saving data');
+    }
+}
+
+// Collect form data
+function collectFormData() {
+    const techniques = [];
+    const rows = document.querySelectorAll('#techniques-tbody tr');
+    
+    rows.forEach(row => {
+        const inputs = row.querySelectorAll('[data-field]');
+        const tech = {};
+        
+        inputs.forEach(input => {
+            const field = input.dataset.field;
+            let value = input.value;
+            
+            if (input.type === 'checkbox') {
+                value = input.checked;
+            } else if (input.type === 'number') {
+                value = parseFloat(value) || 0;
+            }
+            
+            tech[field] = value;
+        });
+        
+        // Only include if it has tech_id
+        if (tech.tech_id && tech.tech_id.trim() !== '') {
+            techniques.push(tech);
+        }
+    });
+    
+    return { techniques };
+}
+
+// Export to Excel
+function exportToExcel() {
+    window.location.href = '{% url "planner:technique_export_excel" %}';
+}
+
+// Actualizar contadores
+function updateCounters() {
+    const totalCount = document.getElementById('total-count');
+    const savedCount = document.getElementById('saved-count');
+    const modifiedCount = document.getElementById('modified-count');
+    
+    const total = document.querySelectorAll('#techniques-tbody tr').length;
+    const modified = modifiedRows.size;
+    const newCount = newRows.size;
+    
+    totalCount.textContent = `${total} techniques`;
+    
+    if (modified > 0) {
+        modifiedCount.textContent = `${modified} modificadas`;
+        modifiedCount.style.display = 'inline-block';
+    } else {
+        modifiedCount.style.display = 'none';
+    }
+    
+    if (newCount > 0) {
+        savedCount.textContent = `${newCount} new`;
+        savedCount.style.display = 'inline-block';
+    } else {
+        savedCount.style.display = 'none';
+    }
+}
+
+// Mostrar/ocultar loading
+function showLoading() {
+    document.getElementById('loading-overlay').style.display = 'flex';
+}
+
+function hideLoading() {
+    document.getElementById('loading-overlay').style.display = 'none';
+}
+
+// Obtener cookie CSRF
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}
+
+
+
+

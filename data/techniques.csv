@@ -1,0 +1,15 @@
+tech_id,technique,category,stage,duration_hr,hotcell,setup_hr,notes
+initial_handling,Initial handling (receipt/controls/unpack/dims/decon/photos),Initial,1,1.0,True,2.0,Per-sample 0.5 h + 2 h setup por lote (aprox).
+tensile_rt,Tensile (room temperature),Mechanical,1,0.5,True,0.25,Incluye montar/ensayar/retirar.
+tensile_ht,Tensile (high temperature),Mechanical,1,3.0,True,1.0,Calentamiento/estabilización domina.
+charpy,Charpy impact,Mechanical,1,0.25,True,0.25,10–15 min/impacto; asumimos 0.25 h.
+sem_fracto,SEM fractography,Microstructural,2,0.75,False,0.2,Imágenes + EDS rápido si aplica.
+spt,Small Punch Test (SPT),Mechanical,2,0.3,True,0.25,Montaje + ensayo + cambio.
+nanoindent,Nanoindentation (map ~25 indents),Mechanical,2,1.0,False,0.2,Automatizable; requiere buena superficie.
+ebsd,EBSD (1–2 local maps),Microstructural,3,1.5,False,0.25,Superficie excelente (vibratorio/electropulido).
+fib_lamella,FIB (prepare 1 TEM lamella),Microstructural,3,1.8,False,0.5,Lift-out + afinado.
+tem,TEM (conv. session),Microstructural,3,1.5,False,0.5,Imágenes + SAED + EDS rápido.
+met_prep_manual,Metallographic prep (manual/semi-auto),MetPrep,2,3.0,True,0.5,Lijado/pulido clásico; remoto.
+electropolish,Electropolishing,MetPrep,2,0.5,True,0.25,Rápido por muestra.
+vibratory_polish,Vibratory polishing (overnight),MetPrep,2,8.0,False,0.25,"Largo, poca supervisión (batch)."
+pips,Ion milling (PIPS),MetPrep,3,4.0,False,0.25,Desde bulk/discos.

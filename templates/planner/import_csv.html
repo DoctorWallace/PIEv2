@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Data - PIE Planner{% endblock %}
+{% block page_title %}Import Data{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-upload"></i> Import Data to the System
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Warning:</strong> The import will replace the existing data. Make sure to make a backup before continuing.
+                </div>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="csv_file" class="form-label">
+                            <strong>CSV file</strong>
+                        </label>
+                        <input type="file" class="form-control" id="csv_file" name="csv_file" 
+                               accept=".csv" required>
+                        <div class="form-text">
+                            Select a CSV file with the data to import.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="model_type" class="form-label">
+                            <strong>Data Type</strong>
+                        </label>
+                        <select class="form-select" id="model_type" name="model_type" required>
+                            <option value="">Select the data type...</option>
+                            <option value="technique">Techniques</option>
+                            <option value="lab">Laboratories</option>
+                            <option value="scenario">Scenarios</option>
+                            <option value="allocation">Allocations</option>
+                        </select>
+                        <div class="form-text">
+                            Specifies what type of data the CSV file contains.
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="replace_existing" name="replace_existing">
+                        <label class="form-check-label" for="replace_existing">
+                            <strong>Replace existing data</strong>
+                        </label>
+                        <div class="form-text">
+                            If checked, the current data will be deleted before importing.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:data_management' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Return
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload"></i> Import Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Information about the format -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> CSV File Format
+                </h6>
+            </div>
+            <div class="card-body">
+                <p>The CSV file must have the following characteristics:</p>
+                <ul>
+                    <li><strong>Encoding:</strong> UTF-8</li>
+                    <li><strong>Separador:</strong> Coma (,)</li>
+                    <li><strong>First row:</strong> Column names</li>
+                    <li><strong>Date format:</strong> YYYY-MM-DD</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <strong>Advice:</strong> You can export the current data first to see the correct format.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const fileInput = document.getElementById('csv_file');
+    const modelSelect = document.getElementById('model_type');
+    const replaceCheckbox = document.getElementById('replace_existing');
+    
+    // Validation del formulario
+    form.addEventListener('submit', function(e) {
+        if (!fileInput.files.length) {
+            e.preventDefault();
+            alert('Please select a CSV file.');
+            fileInput.focus();
+            return;
+        }
+        
+        if (!modelSelect.value) {
+            e.preventDefault();
+            alert('Please select the data type.');
+            modelSelect.focus();
+            return;
+        }
+        
+        if (replaceCheckbox.checked) {
+            if (!confirm('Are you sure you want to replace all existing data? This action cannot be undone.')) {
+                e.preventDefault();
+                return;
+            }
+        }
+    });
+    
+    // Show information of the selected file
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            console.log('Selected file:', file.name, 'Size:', file.size, 'bytes');
+        }
+    });
+});
+</script>
+{% endblock %}
+
+
+
+

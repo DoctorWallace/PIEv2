@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Edit Laboratory{% else %}New Laboratory{% endif %} - PIE Planner
+{% endblock %}
+
+{% block page_title %}
+    {% if object %}
+        <i class="bi bi-pencil"></i> Edit Lab: {{ object.name }}
+    {% else %}
+        <i class="bi bi-plus"></i> New Laboratory
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil"></i> Edit Laboratory
+                    {% else %}
+                        <i class="bi bi-plus"></i> New Laboratory
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        {% include "planner/_field_with_help.html" with field=field %}
+                    {% endfor %}
+
+                    <hr class="my-4">
+                    <h5 class="mb-3">
+                        <i class="bi bi-hdd-network"></i> Celdas y técnicas
+                    </h5>
+                    <p class="text-muted small">
+                        Un bloque por cada celda declarada en el laboratorio. Las técnicas marcadas se guardan para esa celda.
+                    </p>
+                    {% if workcell_formset %}
+                        {{ workcell_formset.management_form }}
+                        {% for formset_form in workcell_formset %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    {% for hidden in formset_form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+                                    {% if formset_form.non_field_errors %}
+                                        <div class="alert alert-danger">
+                                            {% for error in formset_form.non_field_errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.name %}
+                                        </div>
+                                        <div class="col-md-4">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.radiation_level %}
+                                        </div>
+                                        <div class="col-md-2">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.pos_x %}
+                                        </div>
+                                        <div class="col-md-2">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.pos_y %}
+                                        </div>
+                                        <div class="col-md-2">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.capacity %}
+                                        </div>
+                                        <div class="col-md-5">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.techniques %}
+                                        </div>
+                                        <div class="col-md-5">
+                                            {% include "planner/_field_with_help.html" with field=formset_form.other_techniques %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            Guarda primero el laboratorio para generar celdas según los contadores declarados.
+                        </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Productive Hours per Day</h6>
+                                    <p class="card-text">
+                                        <span id="productive-hours" class="badge bg-success fs-6">
+                                            {{ object.productive_hours_per_day|floatformat:1|default:"0.0" }}
+                                        </span>
+                                    </p>
+                                    <small class="text-muted">Calculated automatically</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:lab_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 
+                            {% if object %}Actualizar{% else %}Create{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Typology information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Available Typologies
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-danger">HotCell</span> - Celdas calientes</li>
+                    <li><span class="badge bg-primary">Optics</span> - Optical microscopy</li>
+                    <li><span class="badge bg-success">Mechanics</span> - Mechanical tests</li>
+                    <li><span class="badge bg-warning">Prep. Metallographic</span> - Sample preparation</li>
+                    <li><span class="badge bg-info">SEM/FIB</span> - Electron microscopy</li>
+                    <li><span class="badge bg-secondary">Reception/Logistics</span> - Control and logistics</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Tips -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i> Tips
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li><i class="bi bi-check-circle text-success"></i> Typical OEE: 0.6-0.8</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Productive hours = Hours × OEE</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Base risk according to complexity</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Usa IDs descriptivos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Calculate productive hours in real time
+function updateProductiveHours() {
+    const hoursInput = document.getElementById('{{ form.working_hours_per_day.id_for_label }}');
+    const oeeInput = document.getElementById('{{ form.oee.id_for_label }}');
+    if (!hoursInput || !oeeInput) return;
+    const hoursPerDay = parseFloat(hoursInput.value) || 0;
+    const oee = parseFloat(oeeInput.value) || 0;
+    const productiveHours = hoursPerDay * oee;
+    
+    const badge = document.getElementById('productive-hours');
+    badge.textContent = productiveHours.toFixed(1);
+    badge.className = 'badge fs-6 ' + (productiveHours > 10 ? 'bg-success' : 'bg-warning');
+}
+
+updateProductiveHours();
+document.addEventListener('input', function(event) {
+    if (event.target.id === '{{ form.working_hours_per_day.id_for_label }}' ||
+        event.target.id === '{{ form.oee.id_for_label }}') {
+        updateProductiveHours();
+    }
+});
+</script>
+{% endblock %}

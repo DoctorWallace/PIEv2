@@ -1,0 +1,374 @@
+{% extends 'base.html' %}
+{% load planner_extras %}
+
+{% block title %}Results - PIE Planner{% endblock %}
+{% block page_title %}Calculation Results{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'planner:calculation_view' %}" class="btn btn-primary">
+        <i class="bi bi-calculator"></i> New Calculus
+    </a>
+{% endblock %}
+
+{% block content %}
+<!-- Calculation details -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Calculation Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Scenery:</strong><br>
+                        <span class="badge bg-primary">{{ result.scenario.name }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Weights:</strong><br>
+                        <span class="badge bg-info">{{ result.weight_set.name }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Synergy:</strong><br>
+                        <span class="badge bg-warning">{{ result.synergy_cap|floatformat:2 }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Fecha:</strong><br>
+                        <small class="text-muted">{{ result.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPIs Principales -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Makespan
+                        </div>
+                        <div class="kpi-value">{{ result.makespan_days|floatformat:1 }}</div>
+                        <small>days</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-clock" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Information
+                        </div>
+                        <div class="kpi-value">{{ result.info_score|floatformat:3 }}</div>
+                        <small>cobertura</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Hot Cell
+                        </div>
+                        <div class="kpi-value">{{ result.hotcell_hours|floatformat:1 }}</div>
+                        <small>horas</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-shield" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Utilidad
+                        </div>
+                        <div class="kpi-value">{{ result.utility|floatformat:3 }}</div>
+                        <small>objetivo</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart"></i> Objetivos Normalizados
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="objectivesChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pie-chart"></i> Weight Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="weightsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-timeline"></i> Timeline de Etapas
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if detailed_results.timeline %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Etapa</th>
+                                    <th>Laboratories</th>
+                                    <th>Working Days</th>
+                                    <th>Shipping Days</th>
+                                    <th>Total</th>
+                                    <th>Inicio</th>
+                                    <th>Fin</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stage in detailed_results.timeline %}
+                                <tr>
+                                    <td><strong>{{ stage.stage }}</strong></td>
+                                    <td>
+                                        {% for lab in stage.labs_involved|split:"," %}
+                                            <span class="badge bg-secondary">{{ lab }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>{{ stage.stage_days|floatformat:1 }}</td>
+                                    <td>{{ stage.shipping_days|floatformat:1 }}</td>
+                                    <td>{{ stage.stage_plus_ship_days|floatformat:1 }}</td>
+                                    <td>{{ stage.t_start_days|floatformat:1 }}</td>
+                                    <td>{{ stage.t_end_days|floatformat:1 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-timeline" style="font-size: 3rem; color: #6c757d;"></i>
+                        <p class="text-muted mt-2">No timeline data available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cuellos de Botella -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Bottlenecks (Time)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if detailed_results.bottlenecks_time %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Laboratory</th>
+                                    <th>Technique</th>
+                                    <th>Days Required</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bottleneck in detailed_results.bottlenecks_time %}
+                                <tr>
+                                    <td>{{ bottleneck.lab }}</td>
+                                    <td>{{ bottleneck.technique }}</td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ bottleneck.days_needed|floatformat:1 }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 mb-0">No se detectaron cuellos de botella</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-speedometer"></i> Bottlenecks (Use)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if detailed_results.bottlenecks_util %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Laboratory</th>
+                                    <th>Technique</th>
+                                    <th>Utilization %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bottleneck in detailed_results.bottlenecks_util %}
+                                <tr>
+                                    <td>{{ bottleneck.lab }}</td>
+                                    <td>{{ bottleneck.technique }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ bottleneck.utilization_pct_day|floatformat:1 }}%</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 mb-0">Balanced utilization</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Normalized target graph
+const objectivesCtx = document.getElementById('objectivesChart').getContext('2d');
+const objectivesChart = new Chart(objectivesCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Information', 'Time', 'Hot Cell', 'Risk'],
+        datasets: [{
+            label: 'Valores Normalizados',
+            data: [
+                {{ result.info_norm|floatformat:3 }},
+                {{ result.time_norm|floatformat:3 }},
+                {{ result.cell_norm|floatformat:3 }},
+                {{ result.risk_norm|floatformat:3 }}
+            ],
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(220, 53, 69, 0.8)',
+                'rgba(23, 162, 184, 0.8)'
+            ],
+            borderColor: [
+                'rgba(40, 167, 69, 1)',
+                'rgba(255, 193, 7, 1)',
+                'rgba(220, 53, 69, 1)',
+                'rgba(23, 162, 184, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Weight distribution graph
+const weightsCtx = document.getElementById('weightsChart').getContext('2d');
+const weightsChart = new Chart(weightsCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Information', 'Time', 'Hot Cell', 'Risk'],
+        datasets: [{
+            data: [
+                {{ result.weight_set.w_info|floatformat:3 }},
+                {{ result.weight_set.w_time|floatformat:3 }},
+                {{ result.weight_set.w_cell|floatformat:3 }},
+                {{ result.weight_set.w_risk|floatformat:3 }}
+            ],
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(220, 53, 69, 0.8)',
+                'rgba(23, 162, 184, 0.8)'
+            ],
+            borderColor: [
+                'rgba(40, 167, 69, 1)',
+                'rgba(255, 193, 7, 1)',
+                'rgba(220, 53, 69, 1)',
+                'rgba(23, 162, 184, 1)'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

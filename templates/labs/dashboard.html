@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Dashboard</h1>
+    <a href="{% url 'labs:simulation' %}" class="btn btn-primary">Simular escenario</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Laboratorios</div>
+                <div class="display-6">{{ lab_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Escenarios</div>
+                <div class="display-6">{{ scenario_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Técnicas</div>
+                <div class="display-6">{{ technique_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Equipos</div>
+                <div class="display-6">{{ equipment_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<h2 class="h5">Escenarios recientes</h2>
+<ul class="list-group">
+    {% for scenario in scenarios %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ scenario.name }}</strong><br>
+                <span class="text-muted small">{{ scenario.laboratory.name }}</span>
+            </div>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'labs:scenario-detail' scenario.pk %}">Ver</a>
+        </li>
+    {% empty %}
+        <li class="list-group-item">No hay escenarios aún.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Layout {{ lab.name }} - PIE Planner{% endblock %}
+{% block page_title %}Editar layout de {{ lab.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .layout-canvas {
+        position: relative;
+        width: 100%;
+        max-width: 900px;
+        height: 480px;
+        border: 1px dashed #ced4da;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        background-image:
+            linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px);
+        background-size: 40px 40px; /* ~1 m por cuadrícula */
+        margin: 0 auto;
+        overflow: hidden;
+    }
+    .workcell-box {
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        border: 2px solid #6c757d;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-weight: 600;
+        color: #212529;
+        user-select: none;
+        cursor: grab;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .workcell-hot { background: #f8d7da; border-color: #dc3545; }
+    .workcell-medium { background: #fff3cd; border-color: #ffc107; }
+    .workcell-cold { background: #d1e7dd; border-color: #198754; }
+    .layout-legend span {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-right: 6px;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'planner:lab_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver al listado
+    </a>
+    <button type="submit" form="layout-form" class="btn btn-primary">
+        <i class="bi bi-save"></i> Guardar layout
+    </button>
+{% endblock %}
+
+{% block content %}
+<form id="layout-form" method="post">
+    {% csrf_token %}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bounding-box"></i> Celdas físicas (layout por colores)
+                </h5>
+                <small class="text-muted">Rojas = HOT, Amarillas = MEDIUM, Verdes = COLD. Cada cuadrícula ≈ 1 m.</small>
+            </div>
+            <div class="badge bg-light text-dark">
+                Hot: {{ lab.hot_cells_count }} · Med: {{ lab.medium_hot_cells_count }} · Cold: {{ lab.cold_cells_count }}
+            </div>
+        </div>
+        <div class="card-body">
+            {% if workcells %}
+                <div class="table-responsive mb-3">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Celda</th>
+                                <th>Tipo</th>
+                                <th>Pos X</th>
+                                <th>Pos Y</th>
+                                <th>Capacidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cell in workcells %}
+                            <tr>
+                                <td><strong>{{ cell.name }}</strong></td>
+                                <td>
+                                    <span class="badge {% if cell.radiation_level == 'HOT' %}bg-danger{% elif cell.radiation_level == 'MEDIUM' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                        {{ cell.get_radiation_level_display }}
+                                    </span>
+                                </td>
+                                <td style="max-width: 120px;">
+                                    <input type="number" step="1" class="form-control form-control-sm"
+                                           name="wc_pos_x_{{ cell.id }}" value="{{ cell.pos_x }}">
+                                </td>
+                                <td style="max-width: 120px;">
+                                    <input type="number" step="1" class="form-control form-control-sm"
+                                           name="wc_pos_y_{{ cell.id }}" value="{{ cell.pos_y }}">
+                                </td>
+                                <td style="max-width: 100px;">
+                                    <span class="badge bg-secondary">{{ cell.capacity }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="layout-canvas mb-2" id="workcellCanvas">
+                    <div class="layout-legend p-2">
+                        <span class="bg-danger text-white">Hot</span>
+                        <span class="bg-warning text-dark">Medium</span>
+                        <span class="bg-success text-white">Cold</span>
+                    </div>
+                    {% for item in workcell_preview %}
+                        <div class="workcell-box workcell-{{ item.level }}"
+                             data-cell-id="{{ item.id }}"
+                             style="left: {{ item.left }}px; top: {{ item.top }}px;">
+                            {{ item.name }}
+                        </div>
+                    {% endfor %}
+                </div>
+                <small class="text-muted">Arrastra los cuadrados o edita las coordenadas numéricas y guarda para recolocar.</small>
+            {% else %}
+                <p class="text-muted mb-0">No hay celdas físicas declaradas para este laboratorio.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-link-45deg"></i> Conexiones entre estaciones
+            </h5>
+            <small class="text-muted">Define si dos celdas están unidas (solidarias) o el tiempo de transferencia entre ellas.</small>
+        </div>
+        <div class="card-body">
+            {{ connection_formset.management_form }}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Origen</th>
+                            <th>Destino</th>
+                            <th>Bidireccional</th>
+                            <th>Solidaria (0 min)</th>
+                            <th>Transfer (min)</th>
+                            <th>Notas</th>
+                            <th>Eliminar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for form in connection_formset.forms %}
+                        <tr>
+                            <td>{{ form.from_station }}</td>
+                            <td>{{ form.to_station }}</td>
+                            <td class="text-center">{{ form.bidirectional }}</td>
+                            <td class="text-center">{{ form.is_solidary }}</td>
+                            <td style="max-width: 140px;">{{ form.transfer_minutes }}</td>
+                            <td>{{ form.notes }}</td>
+                            <td class="text-center">
+                                {% if form.instance.pk %}
+                                    {{ form.DELETE }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if form.non_field_errors %}
+                            <tr>
+                                <td colspan="7" class="text-danger small">{{ form.non_field_errors }}</td>
+                            </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const canvas = document.getElementById('workcellCanvas');
+    if (!canvas) return;
+
+    const boxes = Array.from(canvas.querySelectorAll('.workcell-box'));
+    const inputsX = {};
+    const inputsY = {};
+    {% for cell in workcells %}
+        inputsX[{{ cell.id }}] = document.querySelector('input[name="wc_pos_x_{{ cell.id }}"]');
+        inputsY[{{ cell.id }}] = document.querySelector('input[name="wc_pos_y_{{ cell.id }}"]');
+    {% endfor %}
+
+    let current = null;
+    let startX = 0, startY = 0, originLeft = 0, originTop = 0;
+
+    function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+    }
+
+    function onMouseMove(e) {
+        if (!current) return;
+        const rect = canvas.getBoundingClientRect();
+        const boxWidth = current.offsetWidth;
+        const boxHeight = current.offsetHeight;
+        let newLeft = originLeft + (e.clientX - startX);
+        let newTop = originTop + (e.clientY - startY);
+        newLeft = clamp(newLeft, 0, rect.width - boxWidth);
+        newTop = clamp(newTop, 0, rect.height - boxHeight);
+        current.style.left = `${newLeft}px`;
+        current.style.top = `${newTop}px`;
+    }
+
+    function onMouseUp() {
+        if (!current) return;
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        const id = current.dataset.cellId;
+        const leftPx = parseFloat(current.style.left) || 0;
+        const topPx = parseFloat(current.style.top) || 0;
+        if (inputsX[id]) inputsX[id].value = leftPx.toFixed(1);
+        if (inputsY[id]) inputsY[id].value = topPx.toFixed(1);
+        current.style.cursor = 'grab';
+        current = null;
+    }
+
+    boxes.forEach(box => {
+        box.addEventListener('mousedown', (e) => {
+            current = box;
+            current.style.cursor = 'grabbing';
+            startX = e.clientX;
+            startY = e.clientY;
+            originLeft = (parseFloat(box.style.left) || 0);
+            originTop = (parseFloat(box.style.top) || 0);
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+    });
+})();
+</script>
+{% endblock %}

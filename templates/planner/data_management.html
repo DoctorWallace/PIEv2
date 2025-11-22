@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Management - PIE Planner{% endblock %}
+{% block page_title %}Data Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <!-- Data statistics -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Techniques
+                        </div>
+                        <div class="kpi-value">{{ techniques_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-gear" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Laboratories
+                        </div>
+                        <div class="kpi-value">{{ labs_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-building" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Scenarios
+                        </div>
+                        <div class="kpi-value">{{ scenarios_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-diagram-3" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Assignments
+                        </div>
+                        <div class="kpi-value">{{ allocations_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-arrow-left-right" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main entities management -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-database"></i> Main Entities
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-gear" style="font-size: 3rem; color: #667eea;"></i>
+                                <h5 class="card-title mt-3">Techniques</h5>
+                                <p class="card-text">{{ techniques_count }} configured techniques</p>
+                                <a href="{% url 'planner:technique_list' %}" class="btn btn-primary">
+                                    <i class="bi bi-list"></i> View List
+                                </a>
+                                <a href="{% url 'planner:technique_create' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-plus"></i> New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-building" style="font-size: 3rem; color: #667eea;"></i>
+                                <h5 class="card-title mt-3">Laboratories</h5>
+                                <p class="card-text">{{ labs_count }} configured laboratories</p>
+                                <a href="{% url 'planner:lab_list' %}" class="btn btn-primary">
+                                    <i class="bi bi-list"></i> View List
+                                </a>
+                                <a href="{% url 'planner:lab_create' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-plus"></i> New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-diagram-3" style="font-size: 3rem; color: #667eea;"></i>
+                                <h5 class="card-title mt-3">Scenarios</h5>
+                                <p class="card-text">{{ scenarios_count }} configured scenarios</p>
+                                <a href="{% url 'planner:scenario_list' %}" class="btn btn-primary">
+                                    <i class="bi bi-list"></i> View List
+                                </a>
+                                <a href="{% url 'planner:scenario_create' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-plus"></i> New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-arrow-left-right" style="font-size: 3rem; color: #667eea;"></i>
+                                <h5 class="card-title mt-3">Assignments</h5>
+                                <p class="card-text">{{ allocations_count }} configured assignments</p>
+                                <a href="{% url 'planner:allocation_view' %}" class="btn btn-primary">
+                                    <i class="bi bi-list"></i> View List
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import/export tools -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-upload"></i> Import Data
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Import data from existing CSV files.</p>
+                <a href="{% url 'planner:import_csv' %}" class="btn btn-success w-100">
+                    <i class="bi bi-upload"></i> Import CSV
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-download"></i> Export Data
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Export data to CSV files.</p>
+                <a href="{% url 'planner:export_csv' %}" class="btn btn-info w-100">
+                    <i class="bi bi-download"></i> Export CSV
+                </a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-tools"></i> Herramientas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'planner:calculation_view' %}" class="btn btn-warning">
+                        <i class="bi bi-calculator"></i> Perform Calculation
+                    </a>
+                    <a href="/admin/" class="btn btn-secondary">
+                        <i class="bi bi-gear"></i> Panel Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional statistics -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart"></i> Detailed Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h4 class="text-primary">{{ properties_count }}</h4>
+                        <p class="text-muted">Properties</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h4 class="text-success">{{ coverages_count }}</h4>
+                        <p class="text-muted">Coberturas</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h4 class="text-info">{{ synergies_count }}</h4>
+                        <p class="text-muted">Synergies</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h4 class="text-warning">{{ logistics_count }}</h4>
+                        <p class="text-muted">Logistics</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stage management -->
+<div class="row mt-4">
+    <div class="col-lg-7 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-diagram-3"></i> Stage definitions
+                    </h5>
+                    <p class="text-muted small mb-0">These stages fuel every technique form. Remove only if no techniques use them.</p>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if stage_rows %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th class="text-muted small">Order</th>
+                                <th>Name</th>
+                                <th class="text-center">Techniques</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stage in stage_rows %}
+                            <tr>
+                                <td class="text-muted">{{ stage.object.display_order }}</td>
+                                <td>
+                                    <strong>{{ stage.object.name }}</strong>
+                                    {% if stage.object.description %}
+                                    <div class="text-muted small">{{ stage.object.description }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark">{{ stage.techniques }}</span>
+                                </td>
+                                <td class="text-end">
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_stage">
+                                        <input type="hidden" name="stage_id" value="{{ stage.object.id }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                {% if stage.techniques %}disabled{% endif %}
+                                                title="{% if stage.techniques %}Stage in use{% else %}Delete stage{% endif %}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No stages defined yet. Use the form to the right to add one.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-plus-circle"></i> Create or reorder stage
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_stage">
+                    <div class="mb-3">
+                        <label for="{{ stage_form.name.id_for_label }}" class="form-label">Stage name</label>
+                        {{ stage_form.name }}
+                        {% if stage_form.name.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in stage_form.name.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ stage_form.display_order.id_for_label }}" class="form-label">Display order</label>
+                        {{ stage_form.display_order }}
+                        <div class="form-text">Lower numbers appear first in the catalog.</div>
+                        {% if stage_form.display_order.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in stage_form.display_order.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ stage_form.description.id_for_label }}" class="form-label">Description (optional)</label>
+                        {{ stage_form.description }}
+                        {% if stage_form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in stage_form.description.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save stage
+                        </button>
+                        <a href="{% url 'planner:technique_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-gear"></i> Go to techniques
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Scheduling Calendar - PIE Planner{% endblock %}
+{% block page_title %}Scheduling Calendar{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calendar"></i> Scheduling Calendar
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Calendar View:</strong> View the optimized scheduling in calendar format.
+                </div>
+                
+                <!-- Calendar content -->
+                <div id="scheduling-calendar">
+                    <p class="text-center text-muted">
+                        <i class="bi bi-tools"></i> Calendar in development
+                    </p>
+                </div>
+                
+                <!-- Acciones -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'planner:scheduling' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Return to Scheduling
+                    </a>
+                    <button type="button" class="btn btn-primary" disabled>
+                        <i class="bi bi-download"></i> Export Calendar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

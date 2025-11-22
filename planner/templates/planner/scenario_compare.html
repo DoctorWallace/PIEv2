@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>Compare scenarios</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body class="container py-4">
+<h3>Comparison of scenarios</h3>
+<form class="row g-3" method="post">
+    {% csrf_token %}
+    <div class="col-md-4">
+<label class="form-label">Ruta</label>
+<select class="form-select" name="route_id" required="">
+        {% for r in routes %}
+          <option value="{{ r.id }}">{{ r.name }}</option>
+        {% endfor %}
+      </select>
+</div>
+<div class="col-md-2">
+<label class="form-label">No. samples</label>
+<input class="form-control" min="1" name="n_samples" type="number" value="12"/>
+</div>
+<div class="col-md-6">
+<label class="form-label">Cells to compare</label><br/>
+      {% for c in cells %}
+        <label class="me-3"><input name="cell_ids" type="checkbox" value="{{ c.id }}"/> {{ c.name }} ({{ c.annual_available_hr }} h/year)</label>
+      {% endfor %}
+    </div>
+<div class="col-12">
+<button class="btn btn-primary" type="submit">Calculate</button>
+</div>
+</form>
+
+  {% if results %}
+  <hr/>
+<h5>Results</h5>
+<table class="table table-sm table-striped">
+<thead><tr>
+<th>Cell</th><th>h/year</th><th>Total calendar [h]</th><th>Hot-cell [h]</th><th>Operator [h]</th><th>Required cells</th>
+</tr></thead>
+<tbody>
+      {% for r in results %}
+      <tr>
+<td>{{ r.cell_name }}</td>
+<td>{{ r.annual_hr }}</td>
+<td>{{ r.calendar_hr }}</td>
+<td>{{ r.hotcell_hr }}</td>
+<td>{{ r.operator_hr }}</td>
+<td><strong>{{ r.cells_needed }}</strong></td>
+</tr>
+      {% endfor %}
+    </tbody>
+</table>
+<h6>Detail by technique (for audit)</h6>
+<table class="table table-sm">
+<thead><tr>
+<th>Technique</th><th>Stage</th><th>Lots</th><th>Calendar [h]</th><th>Hot-cell [h]</th><th>Operator [h]</th><th>Inattention</th>
+</tr></thead>
+<tbody>
+      {% for d in detail %}
+      <tr>
+<td>{{ d.technique }}</td>
+<td>{{ d.stage }}</td>
+<td>{{ d.n_batches }}</td>
+<td>{{ d.calendar_hr|floatformat:2 }}</td>
+<td>{{ d.hotcell_hr|floatformat:2 }}</td>
+<td>{{ d.operator_hr|floatformat:2 }}</td>
+<td>{{ d.unattended_frac }}</td>
+</tr>
+      {% endfor %}
+    </tbody>
+</table>
+  {% endif %}
+</body>
+</html>

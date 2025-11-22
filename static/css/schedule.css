@@ -1,0 +1,129 @@
+.interactive-schedule .card {
+    height: 100%;
+}
+
+.lab-graph-canvas {
+    height: 420px;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.5rem;
+    background: #fafbff;
+}
+
+.dynamic-list .dynamic-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.35rem;
+}
+
+.dynamic-list .dynamic-row input {
+    flex: 1;
+}
+
+.dynamic-list .dynamic-row .btn {
+    flex: 0 0 auto;
+}
+
+.monospace {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.metric-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #e3f2fd, #fff);
+}
+
+.metric-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+.gantt-canvas {
+    min-height: 360px;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.timeline-controls .wip-panel {
+    border: 1px solid #e9ecef;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #fdfdfd;
+    min-height: 120px;
+    font-size: 0.9rem;
+}
+
+.schedule-toast-container {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 1080;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.schedule-toast {
+    min-width: 260px;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    color: #fff;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.2s ease-in;
+}
+
+.schedule-toast.success {
+    background: #198754;
+}
+
+.schedule-toast.error {
+    background: #dc3545;
+}
+
+.schedule-toast.info {
+    background: #0d6efd;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.lab-graph-toolbar .btn.active {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.wip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: 999px;
+    background: #eef2ff;
+    font-size: 0.8rem;
+    margin: 0.15rem;
+}
+
+.wip-badge strong {
+    font-weight: 600;
+}
+
+.lab-graph-canvas .cytoscape-container {
+    width: 100%;
+    height: 100%;
+}

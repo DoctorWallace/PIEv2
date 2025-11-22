@@ -1,0 +1,189 @@
+{% extends 'base_en.html' %}
+
+{% block title %}English Demo - PIE Planner{% endblock %}
+{% block page_title %}English Interface Demo{% endblock %}
+{% block page_subtitle %}See how the application looks in English{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            <strong>Demo Mode:</strong> This page shows how the PIE Planner interface looks in English.
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-gear"></i> Technique Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Manage analysis techniques with advanced Excel integration:</p>
+                <ul>
+                    <li><strong>Bulk Edit:</strong> Excel-like interface for mass editing</li>
+                    <li><strong>Import/Export:</strong> Professional Excel format</li>
+                    <li><strong>Validation:</strong> Real-time data validation</li>
+                    <li><strong>Categories:</strong> Mechanical, Microstructural, Chemical</li>
+                </ul>
+                <a href="{% url 'planner:technique_list' %}" class="btn btn-primary">
+                    <i class="bi bi-gear"></i> Manage Techniques
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-building"></i> Laboratory Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Configure laboratories and their capabilities:</p>
+                <ul>
+                    <li><strong>Lab Types:</strong> Hot Cell, Conventional, External</li>
+                    <li><strong>Efficiency:</strong> OEE and working hours</li>
+                    <li><strong>Risk Management:</strong> Base risk configuration</li>
+                    <li><strong>Resources:</strong> Equipment and capacity</li>
+                </ul>
+                <a href="{% url 'planner:lab_list' %}" class="btn btn-primary">
+                    <i class="bi bi-building"></i> Manage Labs
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-diagram-3"></i> Scenario Planning
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Createte and manage analysis scenarios:</p>
+                <ul>
+                    <li><strong>Logistics:</strong> Shipping times between labs</li>
+                    <li><strong>Risk Assessment:</strong> Base risk configuration</li>
+                    <li><strong>Allocations:</strong> Sample distribution</li>
+                    <li><strong>Optimization:</strong> Multi-objective planning</li>
+                </ul>
+                <a href="{% url 'planner:scenario_list' %}" class="btn btn-primary">
+                    <i class="bi bi-diagram-3"></i> Manage Scenarios
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calculator"></i> Multi-objective Calculations
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Advanced optimization calculations:</p>
+                <ul>
+                    <li><strong>Information:</strong> Property coverage maximization</li>
+                    <li><strong>Time:</strong> Makespan minimization</li>
+                    <li><strong>Hot Cell:</strong> Radiation load minimization</li>
+                    <li><strong>Risk:</strong> Operational risk minimization</li>
+                </ul>
+                <a href="{% url 'planner:calculation_view' %}" class="btn btn-primary">
+                    <i class="bi bi-calculator"></i> Run Calculations
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-star"></i> Key Features in English
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-table text-primary"></i> Excel Integration</h6>
+                        <ul class="small">
+                            <li>Bulk editing with Excel-like interface</li>
+                            <li>Professional import/export functionality</li>
+                            <li>Real-time validation and error handling</li>
+                            <li>Template generation with examples</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-graph-up text-success"></i> Advanced Analytics</h6>
+                        <ul class="small">
+                            <li>Multi-objective optimization algorithms</li>
+                            <li>Bottleneck analysis and recommendations</li>
+                            <li>Timeline visualization and scheduling</li>
+                            <li>KPI tracking and performance metrics</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="bi bi-shield text-warning"></i> Safety & Compliance</h6>
+                        <ul class="small">
+                            <li>Hot cell radiation management</li>
+                            <li>Risk assessment and mitigation</li>
+                            <li>Regulatory compliance tracking</li>
+                            <li>Safety protocol optimization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-globe"></i> Language Options
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>PIE Planner supports multiple languages for international teams:</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Current Language: <span class="badge bg-primary">English</span></h6>
+                        <p class="small">All interface elements, forms, and messages are displayed in English.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Available Languages:</h6>
+                        <ul class="small">
+                            <li><strong>English:</strong> Full interface translation</li>
+                            <li><strong>Spanish:</strong> Complete Spanish translation</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                    <a href="?lang=es" class="btn btn-outline-secondary">
+                        <i class="bi bi-globe"></i> Switch to Spanish
+                    </a>
+                    <a href="{% url 'planner:dashboard' %}" class="btn btn-primary">
+                        <i class="bi bi-house"></i> Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}About - PIE Planner v1.0{% endblock %}
+{% block page_title %}PIE Planner v1.0 Overview{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-info-circle"></i> What is PIE Planner?</h5>
+    </div>
+    <div class="card-body">
+        <p>PIE Planner v1.0 helps you design hot-cell laboratories, define internal sample routes, and plan multi-lab scenarios for PIE workflows.</p>
+        <ul>
+            <li><strong>Laboratories:</strong> Create labs, declare HOT/MEDIUM/COLD cells (WorkCells), assign techniques per cell, and arrange the layout with drag &amp; drop.</li>
+            <li><strong>Allocations (internal routes):</strong> For each lab and sample type, define an ordered list of steps (cell + technique) used by the planner.</li>
+            <li><strong>Scenarios:</strong> Combine labs into a network, set routes per sample type, distribute samples, and visualize workflows (FCFS planner + Gantt) and a simple map view.</li>
+            <li><strong>Engine:</strong> Uses adapters (`lab_from_django`, `scenario_from_django`) and visualizations (`draw_lab_png`, `draw_gantt_png`) to render layouts and schedules.</li>
+        </ul>
+        <p class="mb-0">Recommended flow: define labs &amp; layouts -> build internal routes (allocations) per lab -> create scenarios linking labs and sample counts -> run planners/visualizations.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-list-task"></i> Key Screens</h5>
+    </div>
+    <div class="card-body">
+        <ul>
+            <li><strong>Labs:</strong> `/labs/` to manage labs, `/labs/&lt;id&gt;/layout/` to place cells.</li>
+            <li><strong>Internal route:</strong> `/labs/&lt;id&gt;/internal-route/?sample_type=...` to edit allocations inside a lab.</li>
+            <li><strong>Scenarios:</strong> `/scenarios/` (list/edit) and `/scenarios/&lt;id&gt;/` to view workflow + map.</li>
+            <li><strong>Data management:</strong> `/data-management/` to manage stages and global catalog data.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

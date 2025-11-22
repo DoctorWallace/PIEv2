@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Technique - PIE Planner{% endblock %}
+{% block page_title %}Confirm Deletion{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Confirm Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Attention!</strong> This action cannot be undone.
+                </div>
+                
+                <p>Are you sure you want to remove the following technique?</p>
+                
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6><strong>ID:</strong> <code>{{ object.tech_id }}</code></h6>
+                        <h6><strong>Nombre:</strong> {{ object.technique }}</h6>
+                        <h6><strong>Category:</strong> <span class="badge bg-secondary">{{ object.get_category_display }}</span></h6>
+                        <h6><strong>Etapa:</strong> <span class="badge bg-info">{{ object.stage }}</span></h6>
+                        <h6><strong>Duration:</strong> {{ object.duration_hr }} horas</h6>
+                        <h6><strong>Setup:</strong> {{ object.setup_hr }} horas</h6>
+                        <h6><strong>Hot Cell:</strong> 
+                            {% if object.hotcell %}
+                                <span class="badge bg-danger">Yeah</span>
+                            {% else %}
+                                <span class="badge bg-success">No</span>
+                            {% endif %}
+                        </h6>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'planner:technique_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Delete Definitely
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

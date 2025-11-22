@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4">{{ object.name }}</h1>
+    <a class="btn btn-outline-primary" href="{% url 'labs:technique-update' object.pk %}">Editar</a>
+</div>
+{% if object.sample_type %}<p><strong>Tipo de probeta:</strong> {{ object.sample_type }}</p>{% endif %}
+<p>{{ object.description }}</p>
+<ul class="list-unstyled">
+    <li><strong>Setup:</strong> {{ object.setup_time }}</li>
+    <li><strong>Ensayo:</strong> {{ object.test_time }}</li>
+    <li><strong>Post-proceso:</strong> {{ object.post_time|default:"-" }}</li>
+ </ul>
+{% endblock %}

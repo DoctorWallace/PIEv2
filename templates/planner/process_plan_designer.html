@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Designdor de Planes de Proceso - PIE Planner{% endblock %}
+{% block page_title %}Designdor de Planes de Proceso{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-diagram-3"></i> Designdor de Planes de Proceso
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Designdor Visual:</strong> Create y edita planes de proceso con flujos de trabajo visuales.
+                </div>
+                
+                <!-- Contenido del designer -->
+                <div id="process-plan-designer">
+                    <p class="text-center text-muted">
+                        <i class="bi bi-tools"></i> Designdor en desarrollo
+                    </p>
+                </div>
+                
+                <!-- Acciones -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'planner:processplan_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Return to Plans
+                    </a>
+                    <button type="button" class="btn btn-primary" disabled>
+                        <i class="bi bi-save"></i> Save Plan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

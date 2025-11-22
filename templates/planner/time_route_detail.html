@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ route.name }} - PIE Planner{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-route"></i> {{ route.name }}</h2>
+                <div>
+                    <a href="{% url 'planner:time_route_update' route.pk %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'planner:time_calculation' %}?route_id={{ route.pk }}" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> Calculate Times
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Route information -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Route Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Description</h6>
+                            {% if route.description %}
+                                <p>{{ route.description }}</p>
+                            {% else %}
+                                <p class="text-muted">No description</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Estado</h6>
+                            {% if route.is_active %}
+                                <span class="badge bg-success">Activa</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactiva</span>
+                            {% endif %}
+                            
+                            <h6 class="mt-3">Createda</h6>
+                            <p class="text-muted">{{ route.created_at|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step sequence -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list-ol"></i> Sequence of Steps ({{ steps.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if steps %}
+                    <div class="timeline">
+                        {% for step in steps %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1 d-flex align-items-center flex-wrap">
+                                            <span class="badge bg-primary me-2 mb-1">{{ step.order }}</span>
+                                            <strong class="me-2 mb-1">{{ step.technique.technique }}</strong>
+                                            <span class="text-muted mb-1"><code>{{ step.technique.tech_id }}</code></span>
+                                        </h6>
+                                        {% if step.cell %}
+                                        <p class="text-muted mb-0">
+                                            <small><i class="fas fa-microchip me-1"></i> {{ step.cell.name }} · {{ step.cell.get_cell_type_display }}</small>
+                                        </p>
+                                        {% endif %}
+                                        {% if step.is_optional %}
+                                            <span class="badge bg-warning">Opcional</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-exclamation-triangle fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">This route has no defined steps.</p>
+                        <a href="{% url 'planner:time_route_update' route.pk %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Steps
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Lateral -->
+        <div class="col-lg-4">
+            <!-- Statistics Quick -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">{{ steps.count }}</h4>
+                            <p class="text-muted mb-0">Steps</p>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info">{{ calculations.count }}</h4>
+                            <p class="text-muted mb-0">Calculations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculations Recientes -->
+            {% if calculations %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Calculations Recientes</h6>
+                </div>
+                <div class="card-body">
+                    {% for calc in calculations %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ calc.n_samples }} samples</strong><br>
+                            <small class="text-muted">{{ calc.created_at|date:"d/m H:i" }}</small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">{{ calc.total_calendar_hours|floatformat:1 }}h</small><br>
+                            <a href="{% url 'planner:time_calculation_result' calc.pk %}" class="btn btn-sm btn-outline-primary">
+                                See
+                            </a>
+                        </div>
+                    </div>
+                    {% if not forloop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Acciones Quick -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Acciones</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'planner:time_calculation' %}?route_id={{ route.pk }}" class="btn btn-primary">
+                            <i class="fas fa-calculator"></i> Calculate Times
+                        </a>
+                        <a href="{% url 'planner:time_route_update' route.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit"></i> Edit Route
+                        </a>
+                        <a href="{% url 'planner:time_route_delete' route.pk %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> Eliminate
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #007bff;
+}
+</style>
+{% endblock %}

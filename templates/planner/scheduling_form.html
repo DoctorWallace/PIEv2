@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Scheduling Optimizada - PIE Planner{% endblock %}
+{% block page_title %}Scheduling Optimizada{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calendar-check"></i> Configurar Scheduling
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Information:</strong> Configura los parameters para la scheduling optimizada de analysis.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="scenario" class="form-label">Scenario</label>
+                                <select class="form-select" id="scenario" name="scenario" required>
+                                    <option value="">Select a scenario...</option>
+                                    <!-- Options load dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="weight_set" class="form-label">Conjunto de Pesos</label>
+                                <select class="form-select" id="weight_set" name="weight_set" required>
+                                    <option value="">Select weights...</option>
+                                    <!-- Options load dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="optimization_mode" class="form-label">Modo de Optimization</label>
+                                <select class="form-select" id="optimization_mode" name="optimization_mode">
+                                    <option value="supervised">Supervisado</option>
+                                    <option value="suggested">Sugerido</option>
+                                    <option value="mixed">Mixto</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="max_duration" class="form-label">Duration Maximum (days)</label>
+                                <input type="number" class="form-control" id="max_duration" name="max_duration" 
+                                       value="365" min="1" max="1000">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:data_management' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                        <button type="button" class="btn btn-outline-primary" id="fcfsButton"
+                                data-url-template="{% url 'planner:scheduling_fcfs' 0 %}">
+                            <i class="bi bi-lightning-charge"></i> Planificador FCFS
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-play"></i> Ejecutar Scheduling
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const scenarioSelect = document.getElementById('scenario');
+    const fcfsBtn = document.getElementById('fcfsButton');
+    if (!scenarioSelect || !fcfsBtn) {
+        return;
+    }
+    const templateUrl = fcfsBtn.dataset.urlTemplate;
+    const updateButton = () => {
+        const scenarioId = scenarioSelect.value;
+        if (!scenarioId) {
+            fcfsBtn.classList.add('disabled');
+            fcfsBtn.setAttribute('aria-disabled', 'true');
+            fcfsBtn.dataset.href = '';
+        } else {
+            fcfsBtn.classList.remove('disabled');
+            fcfsBtn.removeAttribute('aria-disabled');
+            fcfsBtn.dataset.href = templateUrl.replace(/0\/?$/, scenarioId + '/');
+        }
+    };
+    fcfsBtn.addEventListener('click', () => {
+        const target = fcfsBtn.dataset.href;
+        if (target) {
+            window.location.href = target;
+        }
+    });
+    scenarioSelect.addEventListener('change', updateButton);
+    updateButton();
+});
+</script>
+{% endblock %}
+
+
+
+

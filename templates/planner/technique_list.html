@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}Technique Catalog - PIE Planner{% endblock %}
+{% block page_title %}Technique Catalog{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'planner:technique_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus"></i> Add technique
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="techniques-hero card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex flex-column flex-md-row align-items-center justify-content-between">
+        <div>
+            <h5 class="mb-1">Build a visual map of your analysis capabilities</h5>
+            <p class="text-muted mb-0">
+                Techniques are organized by stage so you can jump directly to the operations that matter.
+                Tap a technique card to reveal key timing, setup and hot cell requirements.
+            </p>
+        </div>
+        <div class="d-flex gap-3 mt-3 mt-md-0">
+            <div class="text-center">
+                <div class="display-6 mb-0">{{ total_techniques }}</div>
+                <small class="text-muted text-uppercase">Techniques</small>
+            </div>
+            <div class="vr d-none d-md-block"></div>
+            <div class="text-center">
+                <div class="display-6 mb-0">{{ stage_groups|length }}</div>
+                <small class="text-muted text-uppercase">Stages</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not total_techniques %}
+<div class="alert alert-light border-start border-3 border-primary mb-4 small shadow-sm">
+    <strong>No techniques yet.</strong> Click "Add technique" to populate each stage with your process steps.
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="card h-100 border-0 shadow-sm stage-menu-card">
+            <div class="card-header bg-white">
+                <h6 class="mb-1 text-uppercase small fw-bold">Stage menu</h6>
+                <p class="text-muted mb-0">Select a stage to focus the catalog.</p>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2" id="stageMenu">
+                    <button type="button" class="btn btn-outline-primary active text-start" data-stage-filter="all">
+                        <div class="d-flex justify-content-between">
+                            <span>All stages</span>
+                            <span class="badge bg-primary text-white">{{ total_techniques }}</span>
+                        </div>
+                        <small class="d-block text-muted">Shows every technique grouped by stage.</small>
+                    </button>
+                    {% for group in stage_groups %}
+                    <button type="button" class="btn btn-outline-light text-start border" data-stage-filter="{{ group.slug }}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">{{ group.name }}</span>
+                            <span class="badge bg-secondary text-white">{{ group.count }}</span>
+                        </div>
+                        <small class="text-muted">
+                            {% if group.count %}
+                                {{ group.count }} technique{{ group.count|pluralize }}
+                            {% else %}
+                                Add techniques to this stage
+                            {% endif %}
+                        </small>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-9">
+        <div class="stage-panels">
+            {% for group in stage_groups %}
+            <section class="stage-panel card border-0 shadow-sm mb-4" data-stage="{{ group.slug }}">
+                <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase text-muted small mb-1">Stage</p>
+                        <h5 class="mb-0">{{ group.name }}</h5>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-dark text-white">{{ group.count }} technique{{ group.count|pluralize }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for technique in group.techniques %}
+                        <div class="col-12 col-md-6">
+                            <article class="tech-card h-100" data-tech="{{ technique.pk }}">
+                                <button type="button" class="tech-card-toggle" data-tech-toggle>
+                                    <div>
+                                        <p class="tech-name mb-0">{{ technique.technique }}</p>
+                                        <div class="tech-tagline text-muted">
+                                            {{ technique.category|default:"Uncategorized" }}
+                                        </div>
+                                    </div>
+                                    <div class="tech-meta text-end">
+                                        {% if technique.hotcell %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            <i class="bi bi-shield-lock me-1"></i>Hot cell? Yes
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-check2-circle me-1"></i>Hot cell? No
+                                        </span>
+                                        {% endif %}
+                                        <i class="bi bi-chevron-down ms-2"></i>
+                                    </div>
+                                </button>
+                                <div class="tech-details">
+                                    <div class="detail-grid">
+                                        <div>
+                                            <small class="text-uppercase text-muted">Duration</small>
+                                            <p class="fw-semibold mb-0">
+                                                <i class="bi bi-clock-history me-1 text-primary"></i>
+                                                {{ technique.duration_hr|floatformat:1 }} h
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <small class="text-uppercase text-muted">Setup</small>
+                                            <p class="fw-semibold mb-0">
+                                                <i class="bi bi-tools me-1 text-warning"></i>
+                                                {{ technique.setup_hr|floatformat:1 }} h
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="detail-grid mt-3">
+                                        <div>
+                                            <small class="text-uppercase text-muted">Stage</small>
+                                            <p class="mb-0">{{ technique.stage|default:"Unassigned stage" }}</p>
+                                        </div>
+                                        <div>
+                                            <small class="text-uppercase text-muted">Unattended capacity</small>
+                                            <p class="mb-0">{{ technique.default_unattended_fraction|floatformat:2 }}</p>
+                                        </div>
+                                    </div>
+                                    {% if technique.notes %}
+                                    <div class="mt-3">
+                                        <small class="text-uppercase text-muted">Notes</small>
+                                        <p class="mb-0 text-muted">{{ technique.notes }}</p>
+                                    </div>
+                                    {% endif %}
+                                    <div class="tech-actions mt-3 d-flex justify-content-end gap-2">
+                                        <a href="{% url 'planner:technique_update' technique.pk %}" class="btn btn-outline-primary btn-sm" title="Edit technique">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'planner:technique_delete' technique.pk %}" class="btn btn-outline-danger btn-sm" title="Delete technique">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-light border">
+                                There are no techniques configured for this stage yet.
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.stage-menu-card .btn {
+    font-size: 0.9rem;
+}
+.stage-panel .card-header h5 {
+    font-size: 1.05rem;
+}
+.tech-card,
+.stage-panel .card-body {
+    font-size: 0.92rem;
+}
+.stage-panels {
+    min-height: 200px;
+}
+.stage-panel + .stage-panel {
+    margin-top: 2rem;
+}
+.tech-card {
+    border: 1px solid #e9ecef;
+    border-radius: 0.85rem;
+    padding: 0.5rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tech-card.expanded {
+    border-color: #0d6efd;
+    box-shadow: 0 6px 16px rgba(13, 110, 253, 0.15);
+}
+.tech-card-toggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    transition: background-color 0.2s ease;
+}
+.tech-card-toggle:hover {
+    background-color: #f8f9fa;
+}
+.tech-card-toggle:focus {
+    outline: none;
+}
+.tech-name {
+    font-weight: 600;
+    font-size: 1rem;
+}
+.tech-tagline {
+    font-size: 0.8rem;
+}
+.tech-meta .badge {
+    font-size: 0.75rem;
+}
+.tech-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    padding: 0 0.75rem;
+}
+.tech-card.expanded .tech-details {
+    max-height: 500px;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+@media (max-width: 575.98px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const stageButtons = document.querySelectorAll('[data-stage-filter]');
+    const stagePanels = document.querySelectorAll('.stage-panel');
+
+    stageButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const stage = button.getAttribute('data-stage-filter');
+
+            stageButtons.forEach((btn) => btn.classList.remove('active'));
+            button.classList.add('active');
+
+            stagePanels.forEach((panel) => {
+                if (stage === 'all' || panel.dataset.stage === stage) {
+                    panel.classList.remove('d-none');
+                } else {
+                    panel.classList.add('d-none');
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-tech-toggle]').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const card = toggle.closest('.tech-card');
+            card.classList.toggle('expanded');
+        });
+    });
+});
+</script>
+{% endblock %}

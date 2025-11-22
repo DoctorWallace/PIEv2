@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Eliminar paso{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Eliminar paso</h1>
+<p>¿Seguro que quieres eliminar el paso {{ object.order }} de {{ object.scenario.name }}?</p>
+<form method="post">
+    {% csrf_token %}
+    <a href="{% url 'labs:scenario-detail' object.scenario.pk %}" class="btn btn-secondary">Cancelar</a>
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+</form>
+{% endblock %}

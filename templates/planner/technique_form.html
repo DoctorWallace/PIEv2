@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Edit Technique{% else %}New Technique{% endif %} - PIE Planner
+{% endblock %}
+
+{% block page_title %}
+    {% if object %}
+        <i class="bi bi-pencil"></i> Edit Technique: {{ object.technique }}
+    {% else %}
+        <i class="bi bi-plus"></i> New Technique
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil"></i> Edit Technique
+                    {% else %}
+                        <i class="bi bi-plus"></i> New Technique
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                <i class="bi bi-collection"></i> Category (optional)
+                            </label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.category.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Use any tag or grouping system that helps you organize this catalog.</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tech_type.id_for_label }}" class="form-label">
+                                <i class="bi bi-layers"></i> Technique family
+                            </label>
+                            {{ form.tech_type }}
+                            {% if form.tech_type.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.tech_type.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.technique.id_for_label }}" class="form-label">
+                            <i class="bi bi-gear"></i> Technique Name *
+                        </label>
+                        {{ form.technique }}
+                        {% if form.technique.errors %}
+                            <div class="text-danger">
+                                {% for error in form.technique.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Complete description of the analysis technique</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.stage.id_for_label }}" class="form-label">
+                                <i class="bi bi-diagram-3"></i> Stage *
+                            </label>
+                            {{ form.stage }}
+                            {% if form.stage.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.stage.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-shield"></i> Hot cell required?
+                            </label>
+                            <div class="d-flex flex-wrap gap-3 hotcell-options">
+                                {% for option in form.hotcell %}
+                                    <div class="form-check form-check-inline mb-0">
+                                        {{ option.tag }}
+                                        <label class="form-check-label ms-2" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="form-text">
+                                Select "Yes" when the technique must be performed in a shielded hot cell. The specific cell assignment happens later inside the lab setup.
+                            </div>
+                            {% if form.hotcell.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.hotcell.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.duration_hr.id_for_label }}" class="form-label">
+                                <i class="bi bi-clock"></i> Duration (hours) *
+                            </label>
+                            {{ form.duration_hr }}
+                            {% if form.duration_hr.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.duration_hr.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Average time per sample</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.setup_hr.id_for_label }}" class="form-label">
+                                <i class="bi bi-tools"></i> Setup time (hours) *
+                            </label>
+                            {{ form.setup_hr }}
+                            {% if form.setup_hr.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.setup_hr.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Initial preparation time</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">
+                            <i class="bi bi-sticky"></i> Notes
+                        </label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger">
+                                {% for error in form.notes.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Capture any constraints, references or calculation assumptions here.</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:technique_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 
+                            {% if object %}Update{% else %}Create{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Technique information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <h6>Available categories:</h6>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-primary">Mechanical</span> - Mechanical tests</li>
+                    <li><span class="badge bg-success">Microstructural</span> - Microstructural analysis</li>
+                    <li><span class="badge bg-info">Chemical</span> - Chemical analysis</li>
+                    <li><span class="badge bg-warning">Initial</span> - Initial preparation</li>
+                </ul>
+                
+                <h6 class="mt-3">Stages available:</h6>
+                {% with form.stage.field.choices as stage_choices %}
+                {% if stage_choices %}
+                <ol class="small mb-0">
+                    {% for value, label in stage_choices %}
+                        <li>{{ label }}</li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="small text-muted mb-0">No stages configured yet. Add them from Data Management.</p>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+        
+        <!-- Tips -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i> Tips
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li><i class="bi bi-check-circle text-success"></i> Use descriptive names for each technique.</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Select the fixed stage that matches your workflow.</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Pick Yes or No for the hot cell requirement.</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Provide realistic duration and setup values.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

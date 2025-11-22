@@ -1,0 +1,9 @@
+property,weight_vp,include
+Rp0.2 (yield strength),1.0,True
+UTS,0.9,True
+Uniform elongation,0.7,True
+DBTT,1.0,True
+Fracture mechanism (micro/macro),0.8,True
+Hardening (irradiation),0.7,True
+Texture / Grain size,0.6,True
+Defect density/loops/He bubbles,1.0,True

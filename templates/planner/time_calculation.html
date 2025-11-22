@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Time Calculations - PIE Planner{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-clock"></i> Analysis Time Calculation</h2>
+                <div>
+                    <a href="{% url 'planner:time_route_list' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-list"></i> See Routes
+                    </a>
+                    <a href="{% url 'planner:time_route_builder' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> New Route
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulario de Calculation -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator"></i> Parameters de Calculation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="timeCalculationForm">
+                        {% csrf_token %}
+                        
+                        <!-- Route selection -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label for="route_id" class="form-label">
+                                    <strong>Analysis Path</strong>
+                                </label>
+                                <select name="route_id" id="route_id" class="form-select" required>
+                                    <option value="">Select route...</option>
+                                    {% for route in routes %}
+                                        <option value="{{ route.pk }}">{{ route.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Select the analysis path to calculate.</div>
+                            </div>
+                        </div>
+
+                        <!-- Parameters Basics -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                {{ form.n_samples.label_tag }}
+                                {{ form.n_samples }}
+                                {% if form.n_samples.help_text %}
+                                    <div class="form-text">{{ form.n_samples.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.available_hours_per_cell.label_tag }}
+                                {{ form.available_hours_per_cell }}
+                                {% if form.available_hours_per_cell.help_text %}
+                                    <div class="form-text">{{ form.available_hours_per_cell.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if step_parameters %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">Technique Parameters</h6>
+                            </div>
+                            <div class="card-body">
+                                {% for item in step_parameters %}
+                                    <div class="row align-items-center py-3 {% if not forloop.last %}border-bottom{% endif %}">
+                                        <div class="col-lg-4 mb-3 mb-lg-0">
+                                            <strong>{{ item.step.technique.technique }}</strong><br>
+                                            <small class="text-muted">{{ item.step.technique.tech_id }} · {{ item.step.technique.stage }}</small>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            {{ item.batch_field.label_tag }}
+                                            {{ item.batch_field }}
+                                        </div>
+                                        <div class="col-lg-4">
+                                            {{ item.unattended_field.label_tag }}
+                                            {{ item.unattended_field }}
+                                            <div class="form-text">0 = 100% attention · 1 = unattended</div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info mb-4">
+                            Select a route to configure batch sizes and unattended fractions for every technique.
+                        </div>
+                        {% endif %}
+
+                        <!-- Notas -->
+                        <div class="mb-4">
+                            {{ form.calculation_notes.label_tag }}
+                            {{ form.calculation_notes }}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calculator"></i> Calculate Times
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Information -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6>Time Engine</h6>
+                    <p class="text-muted">
+                        This engine automatically calculates:
+                    </p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Total calendar time</li>
+                        <li><i class="fas fa-check text-success"></i> Utilization de hot-cell</li>
+                        <li><i class="fas fa-check text-success"></i> Operational time (human attention)</li>
+                        <li><i class="fas fa-check text-success"></i> Cell sizing</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Parameters Clave</h6>
+                    <p class="text-muted">
+                        <strong>Size de lote:</strong> Number of samples processed in parallel.<br>
+                        <strong>Fraction desatendida:</strong> Percentage of time without human supervision.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Calculations Recientes -->
+            {% if recent_calculations %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Calculations Recientes</h6>
+                </div>
+                <div class="card-body">
+                    {% for calc in recent_calculations %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ calc.route.name }}</strong><br>
+                            <small class="text-muted">{{ calc.n_samples }} samples</small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">{{ calc.created_at|date:"d/m H:i" }}</small><br>
+                            <a href="{% url 'planner:time_calculation_result' calc.pk %}" class="btn btn-sm btn-outline-primary">
+                                See
+                            </a>
+                        </div>
+                    </div>
+                    {% if not forloop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validation del formulario
+    const form = document.getElementById('timeCalculationForm');
+    const routeSelect = document.getElementById('route_id');
+    
+    form.addEventListener('submit', function(e) {
+        if (!routeSelect.value) {
+            e.preventDefault();
+            alert('You must select an analysis path.');
+            routeSelect.focus();
+        }
+    });
+    
+    // Reload the form with the selected route so dynamic fields appear
+    routeSelect.addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        if (this.value) {
+            url.searchParams.set('route_id', this.value);
+        } else {
+            url.searchParams.delete('route_id');
+        }
+        window.location.href = url.toString();
+    });
+});
+</script>
+{% endblock %}

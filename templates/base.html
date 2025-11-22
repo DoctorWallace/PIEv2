@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PIE Planner - Multiobjective Planning System{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 0.5rem;
+            margin: 0.2rem 0;
+        }
+        .sidebar .nav-link:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            transition: box-shadow 0.15s ease-in-out;
+        }
+        .card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .kpi-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .kpi-card .card-body {
+            padding: 1.5rem;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .table-responsive {
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .badge {
+            font-size: 0.8rem;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4 class="text-white">
+                            <i class="bi bi-cpu"></i> PIE Planner
+                        </h4>
+                        <small class="text-white-50">Multiobjective Planner</small>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                               href="{% url 'planner:dashboard' %}">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" 
+                               href="{% url 'planner:about' %}">
+                                <i class="bi bi-info-circle"></i> About v1.0
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'technique' in request.resolver_match.url_name %}active{% endif %}" 
+                               href="{% url 'planner:technique_list' %}">
+                                <i class="bi bi-gear"></i> Techniques
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'lab' in request.resolver_match.url_name %}active{% endif %}" 
+                               href="{% url 'planner:lab_list' %}">
+                                <i class="bi bi-building"></i> Laboratories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'scenario' in request.resolver_match.url_name %}active{% endif %}" 
+                               href="{% url 'planner:scenario_list' %}">
+                                <i class="bi bi-diagram-3"></i> Scenarios
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'allocation' in request.resolver_match.url_name %}active{% endif %}" 
+                               href="{% url 'planner:allocation_view' %}">
+                                <i class="bi bi-arrow-left-right"></i> Allocations
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'calculation' in request.resolver_match.url_name %}active{% endif %}" 
+                               href="{% url 'planner:calculation_view' %}">
+                                <i class="bi bi-calculator"></i> Calculations
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'data_management' in request.resolver_match.url_name %}active{% endif %}" 
+                               href="{% url 'planner:data_management' %}">
+                                <i class="bi bi-database"></i> Data Management
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <hr class="text-white-50">
+                    
+                    <div class="text-center">
+                        <small class="text-white-50">
+                            <i class="bi bi-info-circle"></i> Version 2.0
+                        </small>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <!-- Top navigation -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button type="button" class="btn btn-outline-info me-2" data-bs-toggle="modal" data-bs-target="#helpModal">
+                            <i class="bi bi-question-circle"></i> Field Reference
+                        </button>
+                        {% block page_actions %}{% endblock %}
+                    </div>
+                </div>
+                
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Page content -->
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    
+    <!-- Help Modal -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="helpModalLabel">
+                        <i class="bi bi-book"></i> Field Reference - PIE Planner
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="accordion" id="helpAccordion">
+                        <!-- Scenario -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingScenario">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseScenario">
+                                    <strong>Scenario</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseScenario" class="accordion-collapse collapse show" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>What it is:</strong> A top-level configuration that bundles global assumptions for a planning run.</p>
+                                    <ul>
+                                        <li><strong>working_hours_per_day:</strong> Nominal productive hours per day.</li>
+                                        <li><strong>oee:</strong> Overall Equipment Effectiveness (0–1) applied as an availability factor.</li>
+                                        <li><strong>base_risk:</strong> Baseline risk level for the scenario, added to risk metrics.</li>
+                                        <li><strong>logistics_profile:</strong> Default transport/administrative delays between labs when not overridden.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Laboratory -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingLab">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLab">
+                                    <strong>Laboratory (Lab)</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseLab" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>What it is:</strong> A physical or organizational unit where techniques are executed. A <strong>Hot Cell</strong> is a specialized lab.</p>
+                                    <ul>
+                                        <li><strong>name:</strong> Human-readable label (editable).</li>
+                                        <li><strong>type:</strong> Category (e.g., HotCell, Conventional, External).</li>
+                                        <li><strong>working_hours_per_day:</strong> Nominal daily availability for that lab.</li>
+                                        <li><strong>oee:</strong> Lab-level OEE multiplier (can refine the scenario OEE).</li>
+                                        <li><strong>base_risk:</strong> Risk contribution intrinsic to this lab.</li>
+                                        <li><strong>is_hotcell:</strong> Flag to mark Hot Cell.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Technique -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTechnique">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTechnique">
+                                    <strong>Technique</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseTechnique" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>What it is:</strong> A process/operation applied to samples (e.g., Reception, Radiological Check, Dimensional Metrology, Tensile Test).</p>
+                                    <ul>
+                                        <li><strong>category / stage:</strong> Logical grouping (e.g., LOGISTIC, Handling, Property).</li>
+                                        <li><strong>duration_hr:</strong> Planned duration per sample (or per batch if batching is modeled).</li>
+                                        <li><strong>setup_hr:</strong> Typical setup/changeover time.</li>
+                                        <li><strong>hotcell:</strong> Whether execution must be in Hot Cell.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- LabUnit -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingLabUnit">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLabUnit">
+                                    <strong>LabUnit (Capacity by Technique and Lab)</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseLabUnit" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>What it is:</strong> Declares how many "machines/resources" for a given technique exist in a lab.</p>
+                                    <ul>
+                                        <li><strong>lab:</strong> The lab hosting the resource.</li>
+                                        <li><strong>technique:</strong> The technique provided.</li>
+                                        <li><strong>machines:</strong> Integer number of parallel identical resources.</li>
+                                        <li><strong>efficiency:</strong> Optional per-unit efficiency factor.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Initialize tooltips
+        document.addEventListener("DOMContentLoaded", function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+        
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+        
+        // Confirm delete actions
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-delete')) {
+                if (!confirm('Are you sure you want to delete this item?')) {
+                    e.preventDefault();
+                }
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

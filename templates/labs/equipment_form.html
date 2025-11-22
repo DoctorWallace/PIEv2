@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Equipo{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{% if object %}Editar{% else %}Nuevo{% endif %} equipo</h1>
+<form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Guardar</button>
+</form>
+{% endblock %}
